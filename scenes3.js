@@ -35,9 +35,9 @@
 
   // ---------- Что видно снаружи ----------
   S.register('probe', function (t, a, since) {
-    var holes = K.drawStack(t, since, 'exposed', 3330, 600, a) || [];
+    var holes = K.drawStack(t, since, 'exposed', 2740, 600, a) || [];
     if (!holes.length) return;
-    var eye = [3620, 170], ap = reduce ? 1 : ease((since - 500) / 700);
+    var eye = [3020, 160], ap = reduce ? 1 : ease((since - 500) / 700);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // бот-сканер: красный глаз с кольцами
     glow(eye[0], eye[1], 160, '255,70,70', .35 * a * ap);
@@ -149,7 +149,7 @@
     ];
   }
   S.register('tech', function (t, a, since) {
-    var cx = 2830, cy = 760, RING = 420;
+    var cx = 2780, cy = 760, RING = 365;
     var yaw = reduce ? .3 : t * .00012;
     var P = cam(0, -.32, cx, cy);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -195,13 +195,6 @@
       mg.addColorStop(0, foil(u, 0)); mg.addColorStop(1, foil(u, .35 * al));
       ctx.strokeStyle = mg; ctx.lineWidth = big ? 34 : 22; ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.lineTo(m1[0], m1[1]); ctx.stroke();
       if (big) glow(m1[0], m1[1], 90, '210,215,255', .3 * al);
-      // подписи только у крупных направлений
-      if (big && depth > .35) {
-        ctx.font = (it.c[1] > 500 ? '600 34px' : '500 28px') + ' Geologica, "Segoe UI", sans-serif';
-        ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,236,248,' + al + ')';
-        ctx.fillText(it.c[0] + '  ' + it.c[1].toLocaleString('ru-RU'), m1[0], m1[1] - 28);
-        ctx.textAlign = 'start';
-      }
     });
     ctx.restore();
   });
@@ -324,10 +317,10 @@
       if (d.on < lit) {
         var s = front ? 9 : 5, al = (front ? 1 : .3) * a;
         // маленький щит
-        ctx.fillStyle = foil(d.f, .85 * al);
+        ctx.fillStyle = 'rgba(' + (d.f < .5 ? '47,125,255,' : '110,185,255,') + .9 * al + ')';
         ctx.beginPath(); ctx.moveTo(q[0], q[1] - s); ctx.lineTo(q[0] + s * .8, q[1] - s * .6); ctx.lineTo(q[0] + s * .8, q[1] + s * .1);
         ctx.lineTo(q[0], q[1] + s); ctx.lineTo(q[0] - s * .8, q[1] + s * .1); ctx.lineTo(q[0] - s * .8, q[1] - s * .6); ctx.closePath(); ctx.fill();
-        if (front) glow(q[0], q[1], 22, '157,168,255', .3 * al);
+        if (front) glow(q[0], q[1], 22, '47,125,255', .4 * al);
       } else {
         ctx.fillStyle = 'rgba(141,152,169,' + (front ? .35 : .1) * a + ')'; ctx.fillRect(q[0] - 2, q[1] - 2, 4, 4);
       }

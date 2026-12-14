@@ -18,7 +18,7 @@
   var TAU = Math.PI * 2;
 
   var scene = 'none', prevScene = 'none', switchAt = -1e9, sceneStart = 0;
-  var FADE = 520;
+  var FADE = 300;
   var last = performance.now();
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -61,7 +61,7 @@
   // ---------- Настроение сцены: цвет света ----------
   var MOODS = {
     none: [140, 175, 235], build: [140, 175, 235], exposed: [255, 80, 80], scan: [70, 140, 255],
-    gap: [235, 110, 130], probe: [255, 85, 85], demo: [70, 140, 255], tech: [150, 165, 255], cert: [165, 160, 255], vision: [140, 160, 255], money: [200, 180, 150], ask: [165, 160, 255], seal: [165, 160, 255], 'seal-final': [165, 160, 255], 'seal-small': [150, 175, 255], intro: [165, 160, 255],
+    gap: [235, 110, 130], probe: [255, 85, 85], demo: [70, 140, 255], tech: [150, 165, 255], cert: [165, 160, 255], vision: [140, 160, 255], money: [200, 180, 150], ask: [165, 160, 255], seal: [165, 160, 255], 'seal-final': [165, 160, 255], 'seal-small': [150, 175, 255], intro: [165, 160, 255], price: [50, 130, 255], constellation: [60, 140, 255],
   };
   var mood = MOODS.none.slice();
   function moodCss(a) { return 'rgba(' + (mood[0] | 0) + ',' + (mood[1] | 0) + ',' + (mood[2] | 0) + ',' + a + ')'; }
@@ -293,10 +293,14 @@
       ctx.fillStyle = 'rgba(6,16,31,' + .85 * alpha + ')'; ctx.fill();
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.shadowColor = foil(.5 + yaw * .4, .9 * alpha); ctx.shadowBlur = 28 * scale * dpr;
-      ctx.strokeStyle = foil(.5 + yaw * .4, alpha); ctx.lineWidth = 5; ctx.stroke();
+      // щит и V — фирменный синий
+      ctx.shadowColor = 'rgba(30,120,255,' + .95 * alpha + ')'; ctx.shadowBlur = 30 * scale * dpr;
+      ctx.strokeStyle = 'rgba(110,185,255,' + alpha + ')'; ctx.lineWidth = 5; ctx.stroke();
       poly(P, [[-50 * ss, -46 * ss, front], [0, 58 * ss, front], [50 * ss, -46 * ss, front]]);
-      ctx.strokeStyle = foil(.85 + yaw * .4, alpha); ctx.lineWidth = 9; ctx.stroke();
+      ctx.shadowBlur = 40 * scale * dpr;
+      ctx.strokeStyle = 'rgba(47,125,255,' + alpha + ')'; ctx.lineWidth = 10; ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(120,190,255,' + .7 * alpha + ')'; ctx.lineWidth = 3; ctx.stroke();
       ctx.restore();
     }
 
@@ -423,12 +427,6 @@
         }
       }
 
-      // подпись слоя
-      var lab = P(LW / 2 + 40, y, -LD / 2);
-      ctx.font = '400 30px Geologica, "Segoe UI", sans-serif';
-      ctx.fillStyle = (status === 'ok' ? 'rgba(24,199,132,' : status === 'warn' ? 'rgba(245,185,66,' : 'rgba(141,152,169,') + la + ')';
-      ctx.fillText(L.name + (status === 'ok' ? '  ✓' : status === 'warn' ? '  !' : ''), lab[0] + 10, lab[1] + 10);
-
       // непроверенные дыры: пульс и волны по плоскости слоя
       if (mode === 'exposed') {
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -468,15 +466,218 @@
     return holesOut;
   }
 
+  // Световые линии остаются на полях. Центральная часть отведена под текст.
+  function opening(t, a) {
+    var time = reduce ? 0 : t * .00042;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var side = 0; side < 2; side++) {
+      ctx.save();
+      if (side) { ctx.translate(3840, 0); ctx.scale(-1, 1); }
+      var haze = ctx.createRadialGradient(210, 560, 0, 210, 560, 810);
+      haze.addColorStop(0, 'rgba(0,98,255,.25)');
+      haze.addColorStop(1, 'rgba(0,54,255,0)');
+      ctx.globalAlpha = a;
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, 1080, 1080);
+      var line = ctx.createLinearGradient(0, 0, 730, 0);
+      line.addColorStop(0, '#007aff');
+      line.addColorStop(.45, '#52caff');
+      line.addColorStop(1, 'rgba(26,105,255,0)');
+      ctx.strokeStyle = line;
+      for (var j = 0; j < 52; j++) {
+        var f = j / 51, offset = time + f * 2.5 + side;
+        ctx.globalAlpha = a * (.08 + .19 * Math.pow(Math.sin(offset), 6));
+        ctx.lineWidth = j % 9 ? 2 : 5;
+        ctx.beginPath();
+        ctx.moveTo(-20, 250 + f * 590 + 145 * Math.sin(offset));
+        ctx.bezierCurveTo(260, 890 - f * 650, 385, 180 + f * 700, 740, 555 + 78 * Math.sin(offset));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Одна растровая копия для небольших повторяющихся печатей.
+  var stamp, rays;
+  function drawStamp(x, y, radius, opacity) {
+    if (!stamp) {
+      stamp = document.createElement('canvas');
+      stamp.width = stamp.height = 768;
+      var main = ctx;
+      try {
+        ctx = stamp.getContext('2d');
+        drawSeal(0, 1e6, 384, 384, 255, 1, {});
+      } finally {
+        ctx = main;
+      }
+    }
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(stamp, x - radius * 1.5, y - radius * 1.5, radius * 3, radius * 3);
+    ctx.restore();
+  }
+
+  // Команда: семь щитов на наклонной орбите вокруг текста
+  function constellation(t, a, since) {
+    var cx = 1920, cy = 560, RX = 1480, RY = 330, N = 7;
+    var base = reduce ? .35 : t * .00011 + .35;
+    function at(th) { var d = (Math.sin(th) + 1) / 2; return { x: cx + Math.cos(th) * RX, y: cy + Math.sin(th) * RY, d: d }; }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // мягкое свечение за текстом
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 1100);
+    g.addColorStop(0, 'rgba(30,110,255,' + .22 * a + ')'); g.addColorStop(1, 'rgba(30,110,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(cx - 1300, 0, 2600, 1080);
+    var draw = reduce ? 1 : ease(since / 1400);
+    // сама орбита: задняя половина тусклее
+    for (var k = 0; k < 2; k++) {
+      ctx.beginPath();
+      for (var j = 0; j <= 160; j++) {
+        var th = (k ? 0 : Math.PI) + j / 160 * Math.PI * draw, q = at(th);
+        if (j) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
+      }
+      ctx.strokeStyle = 'rgba(80,160,255,' + (k ? .55 : .2) * a + ')'; ctx.lineWidth = k ? 3 : 2; ctx.stroke();
+    }
+    var pts = [];
+    for (var i = 0; i < N; i++) pts.push(at(base + i / N * TAU));
+    // связи: семиугольник через всю команду
+    var lk = reduce ? 1 : ease((since - 700) / 900);
+    for (i = 0; i < N; i++) {
+      var A = pts[i], B = pts[(i + 2) % N];
+      ctx.strokeStyle = 'rgba(90,170,255,' + .16 * a * lk * (A.d + B.d) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    }
+    // импульсы бегут по орбите
+    if (!reduce) for (i = 0; i < 4; i++) {
+      var ph = ((t * .00018 + i / 4) % 1) * TAU, q2 = at(ph), r = 10 + 16 * q2.d;
+      var pg = ctx.createRadialGradient(q2.x, q2.y, 0, q2.x, q2.y, r * 4);
+      pg.addColorStop(0, 'rgba(200,235,255,' + .9 * a * draw + ')'); pg.addColorStop(1, 'rgba(47,125,255,0)');
+      ctx.fillStyle = pg; ctx.fillRect(q2.x - r * 4, q2.y - r * 4, r * 8, r * 8);
+    }
+    ctx.restore();
+    // щиты: сначала дальние, потом ближние
+    pts.map(function (q, n) { q.n = n; return q; }).sort(function (p1, p2) { return p1.d - p2.d; }).forEach(function (q) {
+      var on = reduce ? 1 : ease((since - 250 - q.n * 150) / 500);
+      if (on <= 0) return;
+      var R = (62 + 70 * q.d) * (.6 + .4 * on);
+      if (!reduce) {
+        var fl = clamp01((since - 250 - q.n * 150) / 700);
+        if (fl > 0 && fl < 1) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(120,200,255,' + (1 - fl) * .8 * a + ')'; ctx.lineWidth = 4 * (1 - fl) + 1;
+          ctx.beginPath(); ctx.arc(q.x, q.y, R * (1 + fl * 1.8), 0, TAU); ctx.stroke(); ctx.restore();
+        }
+      }
+      drawStamp(q.x, q.y, R, a * on * (.45 + .55 * q.d));
+    });
+  }
+
+  // Цена: частицы сходятся к центру, на $5 — ударная волна, потом ореол
+  var PRICE_P = [];
+  for (var pi = 0; pi < 140; pi++) PRICE_P.push({ side: pi % 2, y: rnd(120, 960), sp: rnd(.7, 1.4), ph: Math.random(), w: rnd(1.5, 4) });
+  var SLAM = 2150;
+  function price(t, a, since) {
+    opening(t, a * .8);
+    var cx = 1920, cy = 600;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // поток к центру до удара
+    if (!reduce && since < SLAM + 300) {
+      var fade = since < SLAM ? ease(since / 500) : 1 - (since - SLAM) / 300;
+      PRICE_P.forEach(function (p) {
+        var u = ((since * .00085 * p.sp + p.ph) % 1), e = u * u;
+        var sx = p.side ? 3840 : 0, x = sx + (cx - sx) * e, y = p.y + (cy - p.y) * e;
+        var tail = 90 * p.sp * (.4 + u), dir = p.side ? 1 : -1;
+        ctx.strokeStyle = 'rgba(' + (u > .8 ? '200,235,255,' : '60,150,255,') + .7 * a * fade * (.3 + u) + ')';
+        ctx.lineWidth = p.w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dir * tail, y + (p.y - cy) * .05); ctx.stroke();
+      });
+      var core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 260);
+      core.addColorStop(0, 'rgba(120,200,255,' + .35 * a * clamp01(since / SLAM) + ')'); core.addColorStop(1, 'rgba(47,125,255,0)');
+      ctx.fillStyle = core; ctx.fillRect(cx - 300, cy - 300, 600, 600);
+    }
+    var after = reduce ? 1e6 : since - SLAM;
+    if (after > 0) {
+      // вспышка и три волны
+      if (after < 1400) {
+        var fl = ctx.createRadialGradient(cx, cy, 0, cx, cy, 1500);
+        fl.addColorStop(0, 'rgba(180,225,255,' + .6 * Math.pow(1 - after / 1400, 3) * a + ')'); fl.addColorStop(1, 'rgba(47,125,255,0)');
+        ctx.fillStyle = fl; ctx.fillRect(0, 0, 3840, 1080);
+        for (var w = 0; w < 3; w++) {
+          var p = clamp01((after - w * 140) / 1100); if (p <= 0 || p >= 1) continue;
+          var R = 200 + ease(p) * (1500 + w * 300);
+          ctx.strokeStyle = 'rgba(110,190,255,' + (1 - p) * .9 * a + ')'; ctx.lineWidth = 2 + 10 * (1 - p);
+          ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .32, 0, 0, TAU); ctx.stroke();
+        }
+      }
+      // ореол за ценой: два наклонных кольца с искрами
+      var hk = reduce ? 1 : ease(after / 900);
+      for (var r2 = 0; r2 < 2; r2++) {
+        var rx = (r2 ? 1080 : 860) * (.85 + .15 * hk), ry = rx * .13, rot = r2 ? -.06 : .05;
+        ctx.strokeStyle = 'rgba(70,160,255,' + (r2 ? .22 : .35) * a * hk + ')'; ctx.lineWidth = r2 ? 2 : 3;
+        ctx.beginPath(); ctx.ellipse(cx, cy - 20, rx, ry, rot, 0, TAU); ctx.stroke();
+        for (var sp = 0; sp < 5; sp++) {
+          var th = (reduce ? 0 : t * (r2 ? -.00025 : .00034)) + sp / 5 * TAU;
+          var ex = Math.cos(th) * rx, ey = Math.sin(th) * ry, sx2 = cx + ex * Math.cos(rot) - ey * Math.sin(rot), sy2 = cy - 20 + ex * Math.sin(rot) + ey * Math.cos(rot);
+          var front = Math.sin(th) > 0, sr = front ? 26 : 14;
+          var sg = ctx.createRadialGradient(sx2, sy2, 0, sx2, sy2, sr);
+          sg.addColorStop(0, 'rgba(210,240,255,' + (front ? .95 : .4) * a * hk + ')'); sg.addColorStop(1, 'rgba(47,125,255,0)');
+          ctx.fillStyle = sg; ctx.fillRect(sx2 - sr, sy2 - sr, sr * 2, sr * 2);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
   var LAYOUT = {
-    intro: function (t, a, s) { drawSeal(t, s, 1920, 330, 250, a, { rays: true, orbit: true }); },
-    build: function (t, a, s) { drawStack(t, s, 'build', 3330, 560, a); },
-    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 3330, 560, a); },
-    scan: function (t, a, s) { drawStack(t, s, 'scan', 3000, 560, a); },
-    // текст по центру — печати по краям, симметрично
-    seal: function (t, a, s) { drawSeal(t, s, 420, 540, 230, a, { orbit: true }); drawSeal(t, s, 3420, 540, 230, a, { rays: true, orbit: true }); },
-    'seal-final': function (t, a, s) { drawSeal(t, s, 380, 540, 190, a, { orbit: true }); drawSeal(t, s, 3460, 540, 190, a, { rays: true, orbit: true }); },
-    'seal-small': function (t, a, s) { drawSeal(t, s, 3450, 560, 190, a, { orbit: true }); },
+    intro: function (t, a, since) {
+      var enter = reduce ? 1 : ease(since / 1050);
+      var radius = 258 * (.7 + .3 * enter);
+      var y = 307 + (reduce ? 0 : 6 * Math.sin(t * .0014));
+      var P = cam(reduce ? 0 : Math.sin(t * .00045) * .3, -.08, 1920, y);
+      var light = a * (reduce ? 1 : ease((since - 240) / 950));
+      if (!rays) {
+        rays = document.createElement('canvas');
+        rays.width = rays.height = 1200;
+        var main = ctx;
+        try {
+          ctx = rays.getContext('2d');
+          drawRays(0, 600, 600, 100, 1);
+        } finally {
+          ctx = main;
+        }
+      }
+      ctx.save();
+      ctx.translate(1920, y);
+      if (!reduce) ctx.rotate(t * .00003);
+      ctx.globalAlpha = light;
+      ctx.drawImage(rays, -6 * radius, -6 * radius, 12 * radius, 12 * radius);
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      drawOrbit(t, P, radius, light, false);
+      ctx.restore();
+      drawStamp(1920, y, radius, a * enter);
+      drawOrbit(t, P, radius, light, true);
+    },
+    'seal-final': function (t, a, since) {
+      var k = reduce ? 1 : ease(since / 900);
+      var offset = reduce ? 0 : 14 * Math.sin(t * .0012);
+      drawStamp(560, 540 + offset, 185, a * k);
+      drawStamp(3280, 540 - offset, 185, a * k);
+    },
+    opening: opening,
+    constellation: constellation,
+    price: price,
+    solution: function (t, a, s) { drawSeal(t, s, 2730, 550, 345, a, { orbit: true }); },
+    alarm: function (t, a) {
+      var g = ctx.createRadialGradient(2420, 530, 0, 2420, 530, 1500);
+      g.addColorStop(0, 'rgba(255,23,43,' + a * (reduce ? .25 : .24 + .04 * Math.sin(t * .003)) + ')');
+      g.addColorStop(1, 'rgba(190,12,35,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 3840, 1080);
+    },
+    build: function (t, a, s) { drawStack(t, s, 'build', 2740, 550, a); },
+    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 2740, 550, a); },
     none: function () {},
   };
 
@@ -506,7 +707,7 @@
     drawGrid(t, dt);
     drawStars(t, dt);
 
-    var k = Math.min(1, (t - switchAt) / FADE);
+    var k = reduce ? 1 : Math.max(0, Math.min(1, (t - switchAt) / FADE));
     if (k < 1 && prevScene !== scene && LAYOUT[prevScene]) LAYOUT[prevScene](t, 1 - k, 1e6, anchorsBy[prevScene] || {});
     if (LAYOUT[scene]) LAYOUT[scene](t, k, t - sceneStart, anchorsBy[scene] || {});
     if (scene === 'exposed') glitchFrame(t, t - sceneStart);

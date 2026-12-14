@@ -103,7 +103,7 @@
     glow(cx, cy, 260, '255,90,90', (.12 + .06 * Math.sin(t * .005)) * a * ap);
     ctx.restore();
 
-    var SL = 62, G = 8, IN = 70;
+    var SL = 43, G = 6, IN = 62;
     [-1, 1].forEach(function (side) {
       var bad = side > 0;
       for (var j = 0; j < 9; j++) {
