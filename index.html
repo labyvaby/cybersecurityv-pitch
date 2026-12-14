@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberSecurityV — Startup Land</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<!--
+  Презентация 32:9 (сцена 3840 × 1080, масштабируется под любой экран), рассчитана на 10 минут.
+  Управление: → / пробел / PageDown / колесо — дальше; ← / PageUp — назад; Home / End;
+  F — полный экран; N — заметки докладчика (текст речи и тайминг); цифра + Enter — перейти к слайду.
+  Места, которые нужно заполнить, помечены классом "fill" и видны на слайдах пунктирной рамкой.
+-->
+<div id="viewport">
+  <div id="stage" aria-live="polite">
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <header class="brand" aria-label="CyberSecurityV">
+      <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m9.5 14 6.5 12 6.5-12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+      <span>CyberSecurityV</span>
+    </header>
+
+    <main id="slides">
+
+      <!-- Заставка -->
+      <section class="slide slide--cover" data-scene="intro" data-mrz="ZASTAVKA"
+        data-notes="[до старта] Заставка висит, пока зал рассаживается и пока вас представляют. Выйти, встать в центр, пауза. Первая фраза — со следующего слайда.">
+        <div class="cover-left">
+          <h1 class="display display--brand">CyberSecurityV</h1>
+          <p class="lead">Проверка безопасности сайта за&nbsp;15&nbsp;секунд</p>
+        </div>
+        <div class="cover-right">
+          <p class="cover-event">Startup Land</p>
+          <p class="cover-name">Автандил</p>
+          <p class="cover-role">разработчик</p>
+        </div>
+      </section>
+
+      <!-- Вопрос к залу -->
+      <section class="slide" data-scene="build" data-mrz="VOPROS"
+        data-notes="[0:00–0:20] Добрый день. Поднимите руку, кто за последний год собирал сайт, лендинг или прототип с помощью нейросети. (Пауза 2–3 секунды, смотреть в зал.) Много рук.">
+        <div class="col-text">
+          <h1 class="display">Кто за последний год собирал сайт с&nbsp;помощью нейросети?</h1>
+          <p class="lead">Поднимите руку.</p>
+        </div>
+      </section>
+
+      <!-- Второй вопрос -->
+      <section class="slide" data-scene="exposed" data-mrz="PROVERKA"
+        data-notes="[0:20–0:45] А теперь оставьте руку, если вы проверяли этот сайт на безопасность. (Пауза.) Почти никого. Меня зовут Автандил, я преподаю веб-разработку в колледже и каждую неделю вижу одно и то же: студент собирает сайт за вечер и в тот же вечер выкладывает его в интернет. Ни разу не проверив.">
+        <div class="col-text">
+          <h1 class="display glitch" data-text="А кто проверял его безопасность?">А кто проверял его безопасность?</h1>
+          <p class="lead">Каждую неделю я вижу, как студенты собирают сайт за вечер и выкладывают его в интернет, не проверив ни разу.</p>
+          <p class="speaker">Автандил, разработчик CyberSecurityV, преподаёт веб-разработку в колледже</p>
+        </div>
+      </section>
+
+      <!-- Что видно снаружи -->
+      <section class="slide slide--probe" data-scene="probe" data-mrz="CHTO<VIDNO<SNARUZHI"
+        data-notes="[0:45–1:20] Что при этом видит любой, кто посмотрит на такой сайт снаружи? Файл .env с паролями от базы — открыт. Папка .git — весь исходный код можно скачать. База данных отвечает прямо из интернета. Почта без DMARC — от имени компании можно разослать письма клиентам. Версия сервера с известными уязвимостями. Это не взлом — это то, что лежит на поверхности. И именно это первым находят боты.">
+        <div class="col-text col-text--wide">
+          <h2 class="title">Что видит любой, кто посмотрит на ваш сайт снаружи</h2>
+          <ul class="exposures">
+            <li><code>/.env</code><span>Файл с паролями от базы данных открыт для скачивания</span></li>
+            <li><code>/.git/</code><span>Весь исходный код сайта можно забрать одной командой</span></li>
+            <li><code>:5432</code><span>База данных отвечает прямо из интернета</span></li>
+            <li><code>DMARC</code><span>От имени компании можно разослать письма её клиентам</span></li>
+            <li><code>nginx/1.18</code><span>Версия сервера с опубликованными уязвимостями</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Почему сейчас -->
+      <section class="slide slide--stats" data-scene="stats" data-mrz="POCHEMU<SEYCHAS"
+        data-notes="[1:20–1:50] И это не история про студентов — это сдвиг всего рынка. 84% разработчиков уже пишут код с ИИ. А почти половина кода, который пишет ИИ, содержит уязвимости из списка самых опасных. Код работает, сайт открывается — а внутри дыры.">
+        <h2 class="title">Сайты стало делать легко. Безопасными они от этого не стали.</h2>
+        <div class="stats">
+          <figure class="stat">
+            <div class="stat-num" data-anchor="num" data-value="84"><b data-count="84">84</b><span>%</span></div>
+            <figcaption>разработчиков используют или внедряют ИИ-инструменты
+              <cite>Опрос разработчиков Stack Overflow, 2025</cite></figcaption>
+          </figure>
+          <figure class="stat stat--warn">
+            <div class="stat-num" data-anchor="num" data-value="45"><b data-count="45">45</b><span>%</span></div>
+            <figcaption>кода, написанного ИИ, содержит уязвимости из списка самых опасных (OWASP Top&nbsp;10)
+              <cite>Veracode, отчёт о безопасности кода от ИИ, 2025</cite></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Разрыв -->
+      <section class="slide slide--gap" data-scene="gap" data-mrz="RAZRYV"
+        data-notes="[1:50–2:10] Получается разрыв. Сделать сайт — один вечер. Проверить его безопасность — недели работы специалиста и тысячи долларов. Поэтому малый бизнес и фрилансеры её просто не делают.">
+        <div class="gap">
+          <div class="gap-side">
+            <p class="gap-label">Сделать сайт</p>
+            <p class="gap-big">один вечер</p>
+            <p class="gap-sub">с нейросетью, без опыта</p>
+          </div>
+          <div class="gap-mid" aria-hidden="true" data-anchor="mid"></div>
+          <div class="gap-side gap-side--bad">
+            <p class="gap-label">Проверить его безопасность</p>
+            <p class="gap-big">недели и&nbsp;тысячи долларов</p>
+            <p class="gap-sub">ручной аудит у специалиста</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Рынок -->
+      <section class="slide slide--market" data-scene="market" data-mrz="RYNOK"
+        data-notes="[2:10–2:40] Насколько это большой рынок. (Назвать цифры и источник.) Наш фокус на старте — [SOM]: веб-студии и малый бизнес, которые сдают и держат сайты, но не имеют своего специалиста по безопасности. Важно: цифры рынка должны быть с источником — инвесторы проверяют.">
+        <div class="market-text">
+          <h2 class="title">Рынок</h2>
+          <ul class="market-list">
+            <li class="mk mk--tam"><p class="mk-num"><span class="fill">[TAM]</span></p><p>Все сайты бизнеса, которым нужна базовая проверка безопасности</p></li>
+            <li class="mk mk--sam"><p class="mk-num"><span class="fill">[SAM]</span></p><p>Малый и средний бизнес и веб-студии в нашем регионе</p></li>
+            <li class="mk mk--som"><p class="mk-num"><span class="fill">[SOM]</span></p><p>Сколько клиентов берём за первые 2 года</p></li>
+          </ul>
+        </div>
+        <div class="market-viz" data-anchor="viz" aria-hidden="true"></div>
+      </section>
+
+      <!-- Решение -->
+      <section class="slide" data-scene="seal" data-mrz="RESHENIE"
+        data-notes="[2:40–3:00] Чтобы закрыть этот разрыв, мы сделали CyberSecurityV. Мы не обещаем стопроцентной защиты от всего — такого не бывает. Мы даём базовую гигиену: за 15 секунд показываем очевидные проблемы и объясняем простым языком, как их закрыть.">
+        <div class="col-text">
+          <h1 class="display display--brand">CyberSecurityV</h1>
+          <p class="lead">Проверка безопасности сайта за&nbsp;15&nbsp;секунд, понятный план исправлений и сертификат, который нельзя подделать.</p>
+        </div>
+      </section>
+
+      <!-- Как работает -->
+      <section class="slide slide--steps" data-scene="steps" data-mrz="KAK<RABOTAET"
+        data-notes="[3:00–3:30] Три шага. Первый: вводите адрес сайта — за 15 секунд около 190 проверок и оценка от A до F. Второй: подтверждаете, что домен ваш, — записью в DNS или файлом. Это открывает полную проверку и историю. Третий: исправили, прошли сертификацию — запись попадает в публичный реестр с криптографической подписью, на сайт ставится значок.">
+        <h2 class="title">Как это работает</h2>
+        <ol class="steps">
+          <li class="step" data-anchor="step">
+            <span class="step-n" data-anchor="stepn">1</span>
+            <h3>Быстрая проверка</h3>
+            <p>Вводите адрес сайта. За 15 секунд — около 190 проверок, оценка от A до F и инструкции, что исправить.</p>
+          </li>
+          <li class="step" data-anchor="step">
+            <span class="step-n" data-anchor="stepn">2</span>
+            <h3>Подтверждение домена</h3>
+            <p>Запись в DNS или файл на сайте. Открывает полную проверку, историю и личный кабинет.</p>
+          </li>
+          <li class="step" data-anchor="step">
+            <span class="step-n" data-anchor="stepn">3</span>
+            <h3>Сертификат и реестр</h3>
+            <p>Уровни V1–V4. Запись в публичном реестре с криптографической подписью и значок для сайта.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Демо -->
+      <section class="slide slide--demo" data-scene="demo" data-mrz="DEMO"
+        data-notes="[3:30–4:05] Вот как это выглядит вживую. Вводим адрес — и сканер идёт по проверкам: DNS, почта, шифрование, заголовки, открытые файлы, порты. Это анимация реального списка проверок нашего каталога; итог — настоящий скан нашего собственного сайта. 15 секунд — и оценка.">
+        <div class="term" data-anchor="term">
+          <div class="term-bar"><i></i><i></i><i></i><span>cybersecurityv.com — быстрая проверка</span></div>
+          <div class="term-body" id="term-body"></div>
+        </div>
+        <div class="demo-side">
+          <div class="demo-grade" data-anchor="grade"><span id="demo-grade">…</span></div>
+          <p class="demo-count"><b id="demo-count">0</b> проверок</p>
+          <p class="demo-status" id="demo-status">идёт проверка</p>
+        </div>
+      </section>
+
+      <!-- Отчёт -->
+      <section class="slide slide--report" data-scene="scan" data-mrz="OTCHET"
+        data-notes="[4:05–4:35] Результат. Оценка понятна как школьная. Ниже — не «у вас всё плохо», а конкретные пункты и что именно прописать. Человек без опыта в безопасности за пять минут понимает, что делать. (Если есть реальный клиент «было F — стало A», покажите его здесь — это сильнее.)">
+        <div class="report">
+          <div class="report-head">
+            <div class="grade grade--a" aria-label="Оценка A">A</div>
+            <div>
+              <p class="report-domain">cybersecurityv.com</p>
+              <p class="report-score"><b data-count="92">92</b> из 100 · очень хорошо</p>
+              <p class="report-meta">186 проверок за 15 секунд: 171 пройдена, 15 к исправлению</p>
+            </div>
+          </div>
+          <ul class="findings">
+            <li><span class="sev sev--high">Важно</span><div><b>Нет защиты почты от подделки (DMARC)</b><code>_dmarc TXT  v=DMARC1; p=reject</code></div></li>
+            <li><span class="sev sev--high">Важно</span><div><b>Не указано, кто может выпускать сертификаты домена (CAA)</b><code>CAA 0 issue "ваш-удостоверяющий-центр"</code></div></li>
+            <li><span class="sev sev--mid">Средне</span><div><b>Сервер раскрывает свою версию: nginx/1.30.5</b><code>server_tokens off;</code></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Технология -->
+      <section class="slide slide--tech" data-scene="tech" data-mrz="TEHNOLOGIYA"
+        data-notes="[4:35–5:10] Что внутри. Каталог — 6 739 проверок по 15 направлениям: домен, почта, шифрование, заголовки, утечки файлов, порты, известные уязвимости. 505 базовых проверок и больше 6 тысяч сигнатур. Важный момент: без подтверждения владения мы делаем только безопасные проверки. Глубокие — только для владельца домена. Мы не ломаем чужие сайты — это и этика, и закон.">
+        <div class="tech-text">
+          <h2 class="title">Что внутри</h2>
+          <p class="tech-big"><b data-count="6739">6 739</b> проверок в&nbsp;каталоге</p>
+          <ul class="tech-facts">
+            <li><b>15</b><span>направлений: домен, почта, TLS, заголовки, файлы, порты, CVE, API…</span></li>
+            <li><b>505</b><span>базовых проверок и 6&nbsp;234 сигнатуры файлов, портов, шифров и&nbsp;уязвимостей</span></li>
+            <li><b>99</b><span>критических и 231 высокого уровня</span></li>
+            <li><b>0</b><span>глубоких проверок без подтверждения, что домен ваш</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Сертификат -->
+      <section class="slide slide--cert" data-scene="cert" data-mrz="SERTIFIKAT"
+        data-notes="[5:10–5:40] Результат проверки — не PDF, который никто не читает. Это сертификат с уровнем от V1 до V4 и запись в публичном реестре с криптографической подписью. Подделать нельзя: любой клиент может открыть страницу и проверить. Для веб-студии это аргумент в продаже: «наш сайт прошёл независимую проверку».">
+        <article class="cert-card" aria-label="Пример сертификата">
+          <p class="cert-kicker">Пример сертификата</p>
+          <div class="cert-row"><span class="cert-level">V1</span><div><p class="cert-name">Surface Verified</p><p class="cert-sub">внешний периметр проверен</p></div></div>
+          <dl class="cert-meta">
+            <div><dt>Домен</dt><dd>example.com</dd></div>
+            <div><dt>Действует</dt><dd>12 месяцев</dd></div>
+            <div><dt>Подпись</dt><dd><code>Ed25519</code></dd></div>
+            <div><dt>Реестр</dt><dd>публичный, проверяется любым</dd></div>
+          </dl>
+        </article>
+        <ol class="levels">
+          <li><b>V1</b><span>Внешний периметр: домен, TLS, конфигурации</span></li>
+          <li><b>V2</b><span>Приложение и API, вход и роли</span></li>
+          <li><b>V3</b><span>Исходный код, зависимости, секреты</span></li>
+          <li><b>V4</b><span>Инфраструктура, процессы и постоянный мониторинг</span></li>
+        </ol>
+      </section>
+
+      <!-- Клиенты -->
+      <section class="slide slide--who" data-scene="who" data-mrz="KLIENTY"
+        data-notes="[5:40–6:05] Кому это нужно уже сегодня. Малому бизнесу — у них сайт, заявки, личный кабинет и ни одного специалиста по безопасности. Веб-студиям — сдавать сайт заказчику с независимой проверкой. Стартапам — они собирают продукт с ИИ и хотят знать, что не оставили дыр.">
+        <h2 class="title">Кому это нужно сегодня</h2>
+        <div class="who">
+          <div class="who-item" data-anchor="who"><h3>Малый и средний бизнес</h3><p>Сайт, заявки, личный кабинет — и ни одного специалиста по безопасности.</p></div>
+          <div class="who-item" data-anchor="who"><h3>Веб-студии и фрилансеры</h3><p>Сдают сайт заказчику с независимой проверкой качества.</p></div>
+          <div class="who-item" data-anchor="who"><h3>Стартапы и инди-разработчики</h3><p>Собирают продукт с ИИ и хотят знать, что не оставили дыр.</p></div>
+        </div>
+      </section>
+
+      <!-- Сравнение -->
+      <section class="slide slide--compare" data-scene="compare" data-mrz="ALTERNATIVY"
+        data-notes="[6:05–6:35] Почему не существующие инструменты. Бесплатные сервисы вроде Mozilla Observatory и SSL Labs проверяют отдельные части и выдают технические оценки на английском — владелец бизнеса их не поймёт. Ручной аудит глубокий, но стоит тысячи долларов и идёт неделями. Мы — быстро, простым языком и с публичным подтверждением, которое можно показать клиентам.">
+        <h2 class="title">Почему не подходят текущие инструменты</h2>
+        <table class="compare">
+          <thead><tr><th></th><th>Бесплатные сканеры<small>Mozilla Observatory, SSL Labs</small></th><th>Ручной аудит<small>пентест у специалиста</small></th><th class="us" data-anchor="us">CyberSecurityV</th></tr></thead>
+          <tbody>
+            <tr><th>Время</th><td>минуты</td><td>недели</td><td class="us" data-anchor="us">15 секунд</td></tr>
+            <tr><th>Цена</th><td>бесплатно</td><td>тысячи долларов</td><td class="us" data-anchor="us">бесплатно, глубже — от $5 в год</td></tr>
+            <tr><th>Понятно без опыта</th><td>технические оценки на английском</td><td>отчёт для специалистов</td><td class="us" data-anchor="us">инструкции простым языком</td></tr>
+            <tr><th>Можно показать клиентам</th><td>нет</td><td>закрытый отчёт</td><td class="us" data-anchor="us">публичный сертификат и значок</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Деньги -->
+      <section class="slide slide--money" data-scene="money" data-mrz="MODEL"
+        data-notes="[6:35–7:10] Как зарабатываем. Быстрая проверка бесплатна — это воронка: любой видит оценку своего сайта. Платят за сертификацию: от 5 долларов в год за внешний периметр до 1 499 за полную проверку с мониторингом. Чем глубже проверка — тем меньше клиентов, но выше чек. (Цены — с сайта, проверьте, что они актуальны.)">
+        <h2 class="title">Как мы зарабатываем</h2>
+        <ol class="funnel funnel--5">
+          <li data-anchor="tier"><p class="funnel-price">0</p><h3>Быстрая проверка</h3><p>Воронка: любой видит оценку своего сайта</p></li>
+          <li data-anchor="tier"><p class="funnel-price">$5</p><h3>V1 · периметр</h3><p>Домен, TLS, внешние настройки</p></li>
+          <li data-anchor="tier"><p class="funnel-price">$149</p><h3>V2 · приложение</h3><p>Приложение, API, вход и роли</p></li>
+          <li data-anchor="tier"><p class="funnel-price">$499</p><h3>V3 · код</h3><p>Код, зависимости, секреты</p></li>
+          <li data-anchor="tier"><p class="funnel-price">$1&nbsp;499</p><h3>V4 · полный</h3><p>Инфраструктура и мониторинг</p></li>
+        </ol>
+        <p class="funnel-note">Стартовые цены за продукт в год</p>
+      </section>
+
+      <!-- Продажи -->
+      <section class="slide slide--gtm" data-scene="gtm" data-mrz="KANALY<PRODAZH"
+        data-notes="[7:10–7:40] Как будем продавать. Главный канал — веб-студии: одна студия сдаёт десятки сайтов в год, и каждый может уйти к клиенту с нашим значком. Второй — образование: я преподаю, студенты учатся проверять свои сайты с первого проекта. Третий — сообщества разработчиков. И сам значок на сайте работает как реклама: каждый, кто кликнет, попадает к нам.">
+        <h2 class="title">Как будем продавать</h2>
+        <div class="channels">
+          <div class="chan" data-anchor="chan"><h3>Веб-студии</h3><p>Партнёрская программа: значок проверки в каждом сданном сайте</p></div>
+          <div class="chan" data-anchor="chan"><h3>Образование</h3><p>Колледжи и курсы: студенты проверяют сайты с первого проекта</p></div>
+          <div class="chan" data-anchor="chan"><h3>Сообщества</h3><p>Разработчики, хакатоны, чаты фрилансеров</p></div>
+          <div class="chan" data-anchor="chan"><h3>Значок на сайте</h3><p>Каждый значок ведёт к нам: клиенты приводят клиентов</p></div>
+        </div>
+      </section>
+
+      <!-- Что уже работает -->
+      <section class="slide slide--ready" data-scene="seal-small" data-mrz="GOTOVO"
+        data-notes="[7:40–8:05] Это не идея на слайдах. Работает живой продукт: сайт, сканер, личный кабинет, подтверждение домена, история проверок, подпись реестра. (Назовите цифры: сколько сайтов проверено, сколько студий на пилоте, письма о намерениях.)">
+        <h2 class="title">Это уже работает</h2>
+        <div class="ready">
+          <ul class="checks">
+            <li>Сайт и быстрая проверка за 15 секунд</li>
+            <li>Личный кабинет и подтверждение домена</li>
+            <li>История и архив отчётов</li>
+            <li>Публичный реестр с криптографической подписью</li>
+          </ul>
+          <div class="traction">
+            <p class="traction-big"><span class="fill">[ЧИСЛО]</span></p>
+            <p>сайтов проверено</p>
+            <p class="traction-big"><span class="fill">[ПИЛОТЫ]</span></p>
+            <p>веб-студий на пилоте</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- План -->
+      <section class="slide slide--road" data-scene="road" data-mrz="PLAN"
+        data-notes="[8:05–8:30] План. Сейчас — работающий прототип. Дальше — регистрация и оплата без ручной работы и первые платящие студии. Потом — ИИ-анализ исходного кода, это уровень V3. Через год — [ЦЕЛЬ]. (Сроки поправьте под свой план.)">
+        <h2 class="title">План</h2>
+        <ol class="road">
+          <li class="ms ms--now" data-anchor="ms"><p class="ms-when">Сейчас</p><h3>Продукт работает</h3><p>Быстрая проверка, кабинет, реестр</p></li>
+          <li class="ms" data-anchor="ms"><p class="ms-when"><span class="fill">[3 мес]</span></p><h3>Регистрация и оплата</h3><p>Без ручной выдачи аккаунтов; первые платящие студии</p></li>
+          <li class="ms" data-anchor="ms"><p class="ms-when"><span class="fill">[6 мес]</span></p><h3>ИИ-анализ кода</h3><p>Уровень V3: ошибки в коде, написанном ИИ, и готовые исправления</p></li>
+          <li class="ms" data-anchor="ms"><p class="ms-when"><span class="fill">[12 мес]</span></p><h3>Цель года</h3><p><span class="fill">[ЦЕЛЬ]</span></p></li>
+        </ol>
+      </section>
+
+      <!-- Команда -->
+      <section class="slide slide--team" data-scene="team" data-mrz="KOMANDA"
+        data-notes="[8:30–8:50] Кто делает продукт. (Если вы пока один — скажите прямо: продукт сделан мной, и назовите, кого наймёте на эти деньги. Инвесторы ценят честность больше пустых карточек.)">
+        <h2 class="title">Команда</h2>
+        <div class="team">
+          <div class="person" data-anchor="person"><h3>Автандил</h3><p>Разработчик CyberSecurityV, преподаёт веб-разработку в колледже.</p></div>
+          <div class="person" data-anchor="person"><h3><span class="fill">[ИМЯ]</span></h3><p><span class="fill">[РОЛЬ]</span></p></div>
+          <div class="person person--hire" data-anchor="person"><h3>Наймём</h3><p><span class="fill">[специалист по безопасности, продажи веб-студиям]</span></p></div>
+        </div>
+      </section>
+
+      <!-- Видение -->
+      <section class="slide slide--vision" data-scene="vision" data-mrz="VIDENIE"
+        data-notes="[8:50–9:10] Наше видение. Двадцать лет назад замок HTTPS в браузере стал нормой — без него сайту не доверяют. Мы хотим, чтобы значок проверки безопасности стал такой же нормой для каждого сайта.">
+        <div class="col-text">
+          <h2 class="display">Значок проверки на&nbsp;каждом сайте.</h2>
+          <p class="lead">Как замок HTTPS в браузере стал нормой, так и проверка безопасности станет нормой для каждого сайта.</p>
+        </div>
+        <div class="vision-viz" data-anchor="globe" aria-hidden="true"></div>
+      </section>
+
+      <!-- Запрос -->
+      <section class="slide slide--ask" data-scene="ask" data-mrz="ZAPROS"
+        data-notes="[9:10–9:40] Поэтому я здесь. Я привлекаю [СУММА] на [СРОК]. Деньги закрывают три задачи: ИИ-анализ кода, автоматическая регистрация и оплата, первые продажи. Цель через год — [ЦЕЛЬ].">
+        <div class="ask">
+          <div class="ask-head">
+            <p class="ask-label">Привлекаем</p>
+            <p class="ask-sum" data-anchor="sum"><span class="fill">[СУММА]</span></p>
+            <p class="ask-term">на <span class="fill">[СРОК]</span></p>
+          </div>
+          <ol class="ask-uses">
+            <li data-anchor="use"><h3>ИИ-анализ и проверка исходного кода</h3><p>Не только снаружи: разбор ошибок в коде, написанном ИИ, и готовые исправления.</p></li>
+            <li data-anchor="use"><h3>Регистрация и оплата</h3><p>Сейчас аккаунты выдаются вручную — автоматизируем.</p></li>
+            <li data-anchor="use"><h3>Первые продажи</h3><p>Веб-студии, сообщества разработчиков, образование.</p></li>
+          </ol>
+          <div class="ask-goal" data-anchor="goal">
+            <p>Цель через год</p>
+            <p class="ask-goal-num"><span class="fill">[ЦЕЛЬ]</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Финал -->
+      <section class="slide slide--final" data-scene="seal-final" data-mrz="SPASIBO"
+        data-notes="[9:40–10:00] ИИ сделал создание сайтов мгновенным. Мы делаем проверку безопасности такой же быстрой. QR-код на экране — проверьте свой сайт прямо сейчас. Адрес: cybersecurityv.com. Инвесторов и веб-студии жду после выступления. Спасибо!">
+        <div class="col-text">
+          <h1 class="display">ИИ сделал создание сайтов мгновенным. Мы&nbsp;делаем проверку такой же быстрой.</h1>
+          <p class="final-url">cybersecurityv.com</p>
+          <p class="lead">Проверьте свой сайт прямо сейчас. Инвесторов и веб-студии жду после выступления.</p>
+        </div>
+        <div class="qr-box">
+          <div id="qr" class="qr" role="img" aria-label="QR-код на cybersecurityv.com"></div>
+          <p>Наведите камеру</p>
+        </div>
+      </section>
+
+    </main>
+
+    <div id="sweep" aria-hidden="true"></div>
+    <aside id="notes" hidden></aside>
+  </div>
+</div>
+<script src="qr.js"></script>
+<script src="scene3d.js"></script>
+<script src="scenes2.js"></script>
+<script src="scenes3.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
