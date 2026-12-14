@@ -35,9 +35,9 @@
 
   // ---------- Что видно снаружи ----------
   S.register('probe', function (t, a, since) {
-    var holes = K.drawStack(t, since, 'exposed', 2900, 600, a) || [];
+    var holes = K.drawStack(t, since, 'exposed', 3330, 600, a) || [];
     if (!holes.length) return;
-    var eye = [3560, 190], ap = reduce ? 1 : ease((since - 500) / 700);
+    var eye = [3620, 170], ap = reduce ? 1 : ease((since - 500) / 700);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // бот-сканер: красный глаз с кольцами
     glow(eye[0], eye[1], 160, '255,70,70', .35 * a * ap);
@@ -149,7 +149,7 @@
     ];
   }
   S.register('tech', function (t, a, since) {
-    var cx = 2880, cy = 760, RING = 430;
+    var cx = 2830, cy = 760, RING = 420;
     var yaw = reduce ? .3 : t * .00012;
     var P = cam(0, -.32, cx, cy);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -208,7 +208,7 @@
 
   // ---------- Сертификат ----------
   S.register('cert', function (t, a, since) {
-    K.drawSeal(t, since, 1985, 560, 250, a, { rays: true, orbit: true });
+    K.drawSeal(t, since, 1970, 560, 230, a, { rays: true, orbit: true });
   });
 
   // ---------- Каналы продаж ----------
@@ -359,7 +359,7 @@
     var tiers = A.tier || [];
     if (tiers.length < 2) return;
     var y = 0; tiers.forEach(function (r) { y = Math.max(y, r.y + r.h); });
-    y = Math.min(880, y + 80);
+    y = Math.min(900, y + 110);
     var gates = tiers.slice(1).map(function (r) { return r.x; });
     var xs = tiers[0].x - 40, last = tiers[tiers.length - 1], xe = last.x + last.w * .7, span = xe - xs;
     var ap = reduce ? 1 : ease((since - 300) / 900), al = a * ap;

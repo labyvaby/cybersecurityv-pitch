@@ -134,7 +134,7 @@
       cnt.textContent = Math.round(TOTAL * p);
       if (p < 1) { demoRaf = requestAnimationFrame(tick); return; }
       while (i < DEMO.length) line(DEMO[i++]);
-      st.textContent = '92 из 100: 171 пройдена, 15 к исправлению';
+      st.textContent = '92 из 100 · критичных проблем нет';
       gr.textContent = 'A'; side.classList.add('is-done');
     }
     demoRaf = requestAnimationFrame(tick);

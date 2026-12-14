@@ -413,3 +413,151 @@ p { text-wrap: pretty; }
 /* Видение */
 .vision-viz { position: absolute; left: 2150px; top: 60px; width: 1550px; height: 960px; }
 .slide--vision .col-text { width: 1800px; }
+
+/* ======================================================================
+   Версия 2 (14.12.2026), по разбору шефа:
+   весь текст и цифры — в центральной зоне (x 560–3280), края — только декор;
+   буква V в названии — синим; новые слайды «вайбкодят все», «уязвимостей больше»,
+   «ИИ отказывается», «слабое место — человек», два отчёта A/F, значок, подписка.
+   ====================================================================== */
+
+/* Буква V в названии и логотипе — синим */
+.v { color: var(--blue); -webkit-text-fill-color: var(--blue); }
+.brand-mark { color: var(--paper); }
+.brand-v { stroke: var(--blue); }
+.brand { left: 50%; transform: translateX(-50%); }
+
+/* Центральная безопасная зона */
+.slide { padding: 190px 560px; }
+.title { margin-left: auto; margin-right: auto; text-align: center; }
+.col-text { left: 50%; width: 2200px; text-align: center; transform: translate(-50%, calc(-50% + 24px)); }
+.slide.is-active .col-text { transform: translate(-50%, -50%); }
+.col-text .display { max-width: 2200px; margin-left: auto; margin-right: auto; }
+.col-text .lead { max-width: 1700px; margin-left: auto; margin-right: auto; text-align: center; }
+
+/* Заставка: печать сверху, название по центру */
+.cover-center { position: absolute; left: 50%; top: 610px; width: 2400px; transform: translateX(-50%); text-align: center; }
+.slide.is-active > .cover-center { transform: translateX(-50%); }
+.cover-center .lead { margin: 24px auto 0; color: var(--muted); }
+.cover-who { margin-top: 40px; font-size: 38px; color: var(--muted); letter-spacing: .02em; }
+
+/* Статистика */
+.slide--stats .stats { max-width: 2720px; margin: 190px auto 0; gap: 120px; }
+.slide--stats .stats--one { grid-template-columns: auto; justify-content: center; }
+.stat-num--long { font-size: 190px; }
+.stat-num--long b { min-width: 0; }
+.human { list-style: none; display: grid; align-content: center; gap: 30px; }
+.human li { font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -.03em; color: var(--paper); text-shadow: 0 0 60px rgba(255, 93, 93, .35); }
+.human li::before { content: '— '; color: var(--red); }
+.slide.is-active .human > * { animation: itemIn .8s var(--ease) both; }
+.slide.is-active .human > :nth-child(1) { animation-delay: .9s; }
+.slide.is-active .human > :nth-child(2) { animation-delay: 1.2s; }
+
+/* Отказ ИИ: макет чата */
+.chat { width: 1700px; margin: 90px auto 0; display: grid; gap: 34px; }
+.msg { max-width: 1250px; padding: 30px 44px; border-radius: 30px; font-size: 42px; line-height: 1.35; font-weight: 300; }
+.msg--user { justify-self: end; background: rgba(47, 125, 255, .22); border: 2px solid rgba(47, 125, 255, .45); border-bottom-right-radius: 8px; }
+.msg--ai { justify-self: start; background: rgba(11, 26, 46, .85); border: 2px solid var(--line); border-bottom-left-radius: 8px; }
+.msg-who { display: block; font-size: 28px; color: var(--muted); margin-bottom: 10px; font-weight: 400; }
+.refuse-out { margin-top: 70px; text-align: center; font-size: 72px; font-weight: 600; letter-spacing: -.02em; color: var(--red); text-shadow: 0 0 70px rgba(255, 93, 93, .45); }
+.slide.is-active > .chat { transition-delay: .3s; }
+.slide.is-active > .refuse-out { transition-delay: 1.4s; transition-duration: 1s; }
+
+/* Разрыв */
+.gap { inset: 190px 560px; grid-template-columns: 1fr 480px 1fr; }
+.gap-big { font-size: 140px; }
+
+/* Рынок */
+.market-text { left: 560px; width: 1560px; }
+.market-text .title { text-align: left; margin-left: 0; }
+.mk { grid-template-columns: 640px 1fr; }
+.mk cite { display: block; margin-top: 8px; font-size: 26px; font-style: normal; color: var(--muted); opacity: .8; }
+.market-viz { left: 2200px; width: 1080px; }
+
+/* Шаги */
+.steps { margin-top: 120px; gap: 80px; }
+
+/* Что видно снаружи: блок по центру, стопка — у правого края */
+.col-text--wide { width: 1800px; text-align: left; }
+.col-text--wide .title { text-align: left; margin-left: 0; }
+
+/* Технология */
+.tech-text { left: 560px; width: 1760px; }
+.tech-text .title { text-align: left; margin-left: 0; }
+.tech-facts { gap: 26px 70px; }
+.tech-facts li { grid-template-columns: 300px 1fr; }
+.tech-facts b { font-size: 54px; }
+
+/* Демо */
+.term { left: 560px; width: 1760px; }
+.demo-side { left: 2400px; width: 880px; }
+
+/* Отчёты A и F рядом */
+.reports { position: absolute; left: 560px; right: 560px; top: 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: start; }
+.reports .report { position: relative; left: auto; top: auto; width: auto; }
+.report-verdict { margin-top: 10px; font-size: 34px; font-weight: 500; }
+.report-verdict--ok { color: var(--green); }
+.report-verdict--bad { color: var(--red); }
+.grade--f { background: rgba(255, 93, 93, .14); color: var(--red); box-shadow: inset 0 0 0 3px rgba(255, 93, 93, .5); }
+.slide.is-active .grade--f { animation: gradePop 1s cubic-bezier(.3, 1.6, .5, 1) .6s both; }
+.report--bad { border-color: rgba(255, 93, 93, .35); }
+.findings--ok li { grid-template-columns: 60px 1fr; align-items: center; }
+.ok-mark { width: 34px; height: 18px; margin-left: 6px; border-left: 5px solid var(--green); border-bottom: 5px solid var(--green); transform: rotate(-45deg) translateY(-4px); }
+.reports .findings code { font-size: 27px; }
+
+/* Сертификат */
+.cert-card { left: 560px; width: 1100px; padding: 50px 56px; }
+.levels { right: 560px; width: 1000px; }
+.levels span { font-size: 36px; }
+
+/* Уязвимая аудитория */
+.who-lead { margin: 30px auto 0; max-width: 2100px; text-align: center; font-size: 40px; font-weight: 300; color: var(--muted); }
+.slide--who .who { margin-top: 330px; gap: 90px; }
+
+/* Модель: два тарифа */
+.funnel--2 { grid-template-columns: repeat(2, 1fr); max-width: 2100px; margin: 150px auto 0; }
+.funnel--2 li { padding: 0 90px; }
+.funnel--2 li:first-child { padding-left: 0; }
+.funnel-price small { font-size: .4em; font-weight: 300; color: var(--muted); letter-spacing: 0; margin-left: .08em; }
+.funnel--2 h3 { font-size: 56px; }
+.funnel--2 p:not(.funnel-price) { font-size: 36px; max-width: 900px; }
+.funnel-note { left: 0; right: 0; top: 315px; bottom: auto; text-align: center; }
+
+/* Готово */
+.ready { max-width: 2300px; margin: 110px auto 0; grid-template-columns: 1.4fr 1fr; align-items: center; }
+.traction { text-align: center; }
+.traction-big { font-size: 260px; line-height: 1; letter-spacing: -.04em; }
+.traction p:not(.traction-big) { font-size: 44px; color: var(--paper); font-weight: 300; margin: 20px 0 0; }
+
+/* План */
+.road { grid-template-columns: repeat(3, 1fr); }
+
+/* Команда */
+.team--2 { grid-template-columns: repeat(2, 1fr); max-width: 2000px; margin: 140px auto 0; }
+.team-num { font-size: 1.6em; font-weight: 600; color: var(--blue); }
+
+/* Видение: значок */
+.slide--vision .col-text { width: 2000px; }
+.slide--vision .display { font-size: 112px; }
+.badge { display: inline-flex; align-items: center; gap: 36px; margin-top: 90px; padding: 34px 50px 34px 40px; text-align: left;
+  border-radius: 26px; background: #f4f7fb; color: #0b1a2e; box-shadow: 0 30px 100px rgba(0, 0, 0, .5), 0 0 0 1px rgba(47, 125, 255, .3), 0 0 120px rgba(47, 125, 255, .25); }
+.badge-mark { width: 96px; height: 108px; color: #0b1a2e; flex: none; }
+.badge-t { font-size: 48px; font-weight: 600; letter-spacing: -.01em; }
+.badge-s { margin-top: 6px; font-size: 30px; color: #55637a; }
+.badge-ok { flex: none; width: 76px; height: 76px; margin-left: 20px; border-radius: 50%; background: var(--green); position: relative; }
+.badge-ok::after { content: ''; position: absolute; left: 21px; top: 22px; width: 32px; height: 16px; border-left: 7px solid #fff; border-bottom: 7px solid #fff; transform: rotate(-45deg); }
+.slide.is-active .badge { animation: qrIn 1s var(--ease) .9s both; }
+.vision-viz { left: 2900px; top: 140px; width: 800px; height: 800px; }
+
+/* Запрос */
+.ask { inset: 190px 560px; grid-template-columns: 820px 1fr 560px; gap: 90px; }
+.ask-sum { font-size: 150px; }
+.ask-term { font-size: 52px; }
+
+/* Финал */
+.final { position: absolute; left: 560px; right: 560px; top: 50%; display: flex; align-items: center; justify-content: center; gap: 150px; transform: translateY(calc(-50% + 24px)); }
+.slide.is-active > .final { transform: translateY(-50%); }
+.final-text { max-width: 1700px; }
+.slide--final .qr-box { position: static; transform: none; }
+.slide--final .qr { width: 500px; height: 500px; }
+.final-url .v { -webkit-text-fill-color: var(--blue); }

@@ -213,7 +213,7 @@
       if (i === 2) { K.drawSeal(t, 1e6, cx, cy, 86 * (.6 + .4 * ap), a * ap, {}); return; }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glow(cx, cy, R * 2, '47,125,255', .12 * a * ap);
-      if (i === 0) radar(t, cx, cy, R, a * ap); else globe(t, since, cx, cy, R, a * ap);
+      if (i === 0) globe(t, since, cx, cy, R, a * ap); else radar(t, cx, cy, R, a * ap);
       ctx.restore();
     });
     // импульс по линии шагов
@@ -433,7 +433,7 @@
     ps.forEach(function (r, i) {
       var ap = reduce ? 1 : ease((since - 400 - i * 170) / 800), al = a * ap;
       if (al <= .01) return;
-      var hire = i === ps.length - 1, x = r.x, y = r.y, rgb = hire ? '245,185,66' : '160,180,255';
+      var hire = false, x = r.x, y = r.y, rgb = hire ? '245,185,66' : '160,180,255';
       var P = cam(reduce ? .5 : t * .0016 + i, -.45 + (reduce ? 0 : Math.sin(t * .001 + i) * .2), x, y);
       glow(x, y, 120, rgb, .28 * al);
       var sz = 34 * (.5 + .5 * ap);

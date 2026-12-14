@@ -469,13 +469,14 @@
   }
 
   var LAYOUT = {
-    intro: function (t, a, s) { drawSeal(t, s, 1920, 540, 390, a, { rays: true, orbit: true }); },
-    build: function (t, a, s) { drawStack(t, s, 'build', 2780, 560, a); },
-    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 2780, 560, a); },
+    intro: function (t, a, s) { drawSeal(t, s, 1920, 330, 250, a, { rays: true, orbit: true }); },
+    build: function (t, a, s) { drawStack(t, s, 'build', 3330, 560, a); },
+    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 3330, 560, a); },
     scan: function (t, a, s) { drawStack(t, s, 'scan', 3000, 560, a); },
-    seal: function (t, a, s) { drawSeal(t, s, 2760, 540, 360, a, { rays: true, orbit: true }); },
-    'seal-final': function (t, a, s) { drawSeal(t, s, 2420, 540, 270, a, { rays: true, orbit: true }); },
-    'seal-small': function (t, a, s) { drawSeal(t, s, 3260, 560, 230, a, { orbit: true }); },
+    // текст по центру — печати по краям, симметрично
+    seal: function (t, a, s) { drawSeal(t, s, 420, 540, 230, a, { orbit: true }); drawSeal(t, s, 3420, 540, 230, a, { rays: true, orbit: true }); },
+    'seal-final': function (t, a, s) { drawSeal(t, s, 380, 540, 190, a, { orbit: true }); drawSeal(t, s, 3460, 540, 190, a, { rays: true, orbit: true }); },
+    'seal-small': function (t, a, s) { drawSeal(t, s, 3450, 560, 190, a, { orbit: true }); },
     none: function () {},
   };
 
