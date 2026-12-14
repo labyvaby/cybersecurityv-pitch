@@ -18,7 +18,7 @@
   var TAU = Math.PI * 2;
 
   var scene = 'none', prevScene = 'none', switchAt = -1e9, sceneStart = 0;
-  var FADE = 300;
+  var FADE = 520;
   var last = performance.now();
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -427,6 +427,12 @@
         }
       }
 
+      // подпись слоя
+      var lab = P(LW / 2 + 40, y, -LD / 2);
+      ctx.font = '400 30px Geologica, "Segoe UI", sans-serif';
+      ctx.fillStyle = (status === 'ok' ? 'rgba(24,199,132,' : status === 'warn' ? 'rgba(245,185,66,' : 'rgba(141,152,169,') + la + ')';
+      ctx.fillText(L.name + (status === 'ok' ? '  ✓' : status === 'warn' ? '  !' : ''), lab[0] + 10, lab[1] + 10);
+
       // непроверенные дыры: пульс и волны по плоскости слоя
       if (mode === 'exposed') {
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -578,9 +584,10 @@
   var PRICE_P = [];
   for (var pi = 0; pi < 140; pi++) PRICE_P.push({ side: pi % 2, y: rnd(120, 960), sp: rnd(.7, 1.4), ph: Math.random(), w: rnd(1.5, 4) });
   var SLAM = 2150;
-  function price(t, a, since) {
+  function price(t, a, since, A) {
     opening(t, a * .8);
-    var cx = 1920, cy = 600;
+    var r0 = A && A.price && A.price[0];
+    var cx = r0 ? r0.x + r0.w / 2 : 1920, cy = r0 ? r0.y + r0.h / 2 : 600;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     // поток к центру до удара
     if (!reduce && since < SLAM + 300) {
@@ -615,10 +622,10 @@
       for (var r2 = 0; r2 < 2; r2++) {
         var rx = (r2 ? 1080 : 860) * (.85 + .15 * hk), ry = rx * .13, rot = r2 ? -.06 : .05;
         ctx.strokeStyle = 'rgba(70,160,255,' + (r2 ? .22 : .35) * a * hk + ')'; ctx.lineWidth = r2 ? 2 : 3;
-        ctx.beginPath(); ctx.ellipse(cx, cy - 20, rx, ry, rot, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, cy + 10, rx, ry, rot, 0, TAU); ctx.stroke();
         for (var sp = 0; sp < 5; sp++) {
           var th = (reduce ? 0 : t * (r2 ? -.00025 : .00034)) + sp / 5 * TAU;
-          var ex = Math.cos(th) * rx, ey = Math.sin(th) * ry, sx2 = cx + ex * Math.cos(rot) - ey * Math.sin(rot), sy2 = cy - 20 + ex * Math.sin(rot) + ey * Math.cos(rot);
+          var ex = Math.cos(th) * rx, ey = Math.sin(th) * ry, sx2 = cx + ex * Math.cos(rot) - ey * Math.sin(rot), sy2 = cy + 10 + ex * Math.sin(rot) + ey * Math.cos(rot);
           var front = Math.sin(th) > 0, sr = front ? 26 : 14;
           var sg = ctx.createRadialGradient(sx2, sy2, 0, sx2, sy2, sr);
           sg.addColorStop(0, 'rgba(210,240,255,' + (front ? .95 : .4) * a * hk + ')'); sg.addColorStop(1, 'rgba(47,125,255,0)');
@@ -630,54 +637,17 @@
   }
 
   var LAYOUT = {
-    intro: function (t, a, since) {
-      var enter = reduce ? 1 : ease(since / 1050);
-      var radius = 258 * (.7 + .3 * enter);
-      var y = 307 + (reduce ? 0 : 6 * Math.sin(t * .0014));
-      var P = cam(reduce ? 0 : Math.sin(t * .00045) * .3, -.08, 1920, y);
-      var light = a * (reduce ? 1 : ease((since - 240) / 950));
-      if (!rays) {
-        rays = document.createElement('canvas');
-        rays.width = rays.height = 1200;
-        var main = ctx;
-        try {
-          ctx = rays.getContext('2d');
-          drawRays(0, 600, 600, 100, 1);
-        } finally {
-          ctx = main;
-        }
-      }
-      ctx.save();
-      ctx.translate(1920, y);
-      if (!reduce) ctx.rotate(t * .00003);
-      ctx.globalAlpha = light;
-      ctx.drawImage(rays, -6 * radius, -6 * radius, 12 * radius, 12 * radius);
-      ctx.restore();
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      drawOrbit(t, P, radius, light, false);
-      ctx.restore();
-      drawStamp(1920, y, radius, a * enter);
-      drawOrbit(t, P, radius, light, true);
-    },
-    'seal-final': function (t, a, since) {
-      var k = reduce ? 1 : ease(since / 900);
-      var offset = reduce ? 0 : 14 * Math.sin(t * .0012);
-      drawStamp(560, 540 + offset, 185, a * k);
-      drawStamp(3280, 540 - offset, 185, a * k);
-    },
+    intro: function (t, a, s) { drawSeal(t, s, 1920, 330, 250, a, { rays: true, orbit: true }); },
+    build: function (t, a, s) { drawStack(t, s, 'build', 3330, 560, a); },
+    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 3330, 560, a); },
+    scan: function (t, a, s) { drawStack(t, s, 'scan', 3000, 560, a); },
+    // текст по центру — печати по краям, симметрично
+    seal: function (t, a, s) { drawSeal(t, s, 420, 540, 230, a, { orbit: true }); drawSeal(t, s, 3420, 540, 230, a, { rays: true, orbit: true }); },
+    'seal-final': function (t, a, s) { drawSeal(t, s, 380, 540, 190, a, { orbit: true }); drawSeal(t, s, 3460, 540, 190, a, { rays: true, orbit: true }); },
+    'seal-small': function (t, a, s) { drawSeal(t, s, 3450, 560, 190, a, { orbit: true }); },
     opening: opening,
     constellation: constellation,
     price: price,
-    solution: function (t, a, s) { drawSeal(t, s, 2730, 550, 345, a, { orbit: true }); },
-    alarm: function (t, a) {
-      var g = ctx.createRadialGradient(2420, 530, 0, 2420, 530, 1500);
-      g.addColorStop(0, 'rgba(255,23,43,' + a * (reduce ? .25 : .24 + .04 * Math.sin(t * .003)) + ')');
-      g.addColorStop(1, 'rgba(190,12,35,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, 3840, 1080);
-    },
-    build: function (t, a, s) { drawStack(t, s, 'build', 2740, 550, a); },
-    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 2740, 550, a); },
     none: function () {},
   };
 
@@ -707,7 +677,7 @@
     drawGrid(t, dt);
     drawStars(t, dt);
 
-    var k = reduce ? 1 : Math.max(0, Math.min(1, (t - switchAt) / FADE));
+    var k = Math.min(1, (t - switchAt) / FADE);
     if (k < 1 && prevScene !== scene && LAYOUT[prevScene]) LAYOUT[prevScene](t, 1 - k, 1e6, anchorsBy[prevScene] || {});
     if (LAYOUT[scene]) LAYOUT[scene](t, k, t - sceneStart, anchorsBy[scene] || {});
     if (scene === 'exposed') glitchFrame(t, t - sceneStart);

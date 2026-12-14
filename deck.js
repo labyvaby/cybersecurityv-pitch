@@ -97,6 +97,49 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshAnchors);
   window.addEventListener('load', refreshAnchors);
 
+  // Демо-терминал: реальные проверки из каталога сканера; три «к исправлению» — настоящие находки скана cybersecurityv.com
+  var DEMO = [
+    ['DNS-001', 'Домен резолвится в A/AAAA', 1], ['DNS-003', 'DNSSEC включён', 1], ['DNS-005', 'Настроена запись CAA', 0],
+    ['MAIL-001', 'SPF-запись присутствует', 1], ['MAIL-002', 'SPF заканчивается на -all или ~all', 1], ['MAIL-006', 'DMARC-запись присутствует', 0],
+    ['TLS-001', 'SSLv2 отключён', 1], ['TLS-002', 'SSLv3 отключён', 1], ['TLS-003', 'TLS 1.0 отключён', 1], ['TLS-004', 'TLS 1.1 отключён', 1],
+    ['TLS-006', 'TLS 1.3 поддерживается', 1], ['HDR-001', 'Content-Security-Policy присутствует', 1], ['HDR-003', 'CSP без unsafe-eval', 1],
+    ['HDR-006', 'CSP frame-ancestors задан', 1], ['COOK-001', 'Сессионные cookie имеют Secure', 1], ['COOK-002', 'Сессионные cookie имеют HttpOnly', 1],
+    ['HTTPS-001', 'Сайт доступен по HTTPS', 1], ['HTTPS-002', 'HTTP редиректит на HTTPS', 1], ['HTTPS-004', 'Нет смешанного контента', 1],
+    ['EXPO-001', 'Файл .env недоступен', 1], ['EXPO-002', 'Каталог .git недоступен', 1], ['EXPO-006', 'Резервные копии кода недоступны', 1],
+    ['INFO-001', 'Версия веб-сервера не раскрыта', 0], ['INFO-003', 'Нет стек-трейсов на страницах ошибок', 1],
+    ['CVE-001', 'Веб-сервер без известных критических CVE', 1], ['API-004', 'Опасные HTTP-методы отключены', 1], ['API-005', 'TRACE/TRACK отключён', 1],
+    ['NET-002', 'База данных не доступна из интернета', 1], ['NET-003', 'Redis/Memcached не открыты публично', 1], ['SUB-005', 'Домен не в чёрных списках', 1],
+    ['CONT-001', 'Все формы отправляются по HTTPS', 1], ['CONT-003', 'Есть политика конфиденциальности', 1],
+  ];
+  var demoTimer = null, demoRaf = null;
+  function stopDemo() { clearTimeout(demoTimer); cancelAnimationFrame(demoRaf); demoTimer = demoRaf = null; }
+  function runDemo() {
+    stopDemo();
+    var body = document.getElementById('term-body'), cnt = document.getElementById('demo-count');
+    var gr = document.getElementById('demo-grade'), st = document.getElementById('demo-status'), side = document.querySelector('.demo-side');
+    body.innerHTML = ''; side.classList.remove('is-done'); gr.textContent = '…'; st.textContent = 'идёт проверка'; cnt.textContent = '0';
+    var TOTAL = 186, DUR = reduce ? 0 : 4800, START = 500, t0 = null, i = 0;
+    function line(row) {
+      var el = document.createElement('div'); el.className = 'tl ' + (row[2] ? 'tl--ok' : 'tl--fix');
+      el.innerHTML = '<span class="tl-id"></span><span class="tl-name"></span><span class="tl-res"></span>';
+      el.children[0].textContent = row[0]; el.children[1].textContent = row[1]; el.children[2].textContent = row[2] ? 'пройдено' : 'исправить';
+      body.appendChild(el);
+      while (body.children.length > 13) body.removeChild(body.firstChild);
+    }
+    function tick(ts) {
+      if (t0 === null) t0 = ts;
+      var p = DUR ? Math.min(1, Math.max(0, (ts - t0 - START) / DUR)) : 1;
+      var want = Math.floor(p * DEMO.length);
+      while (i < want) line(DEMO[i++]);
+      cnt.textContent = Math.round(TOTAL * p);
+      if (p < 1) { demoRaf = requestAnimationFrame(tick); return; }
+      while (i < DEMO.length) line(DEMO[i++]);
+      st.textContent = '92 из 100 · критичных проблем нет';
+      gr.textContent = 'A'; side.classList.add('is-done');
+    }
+    demoRaf = requestAnimationFrame(tick);
+  }
+
   var sweep = document.getElementById('sweep');
   function go(i) {
     i = Math.max(0, Math.min(slides.length - 1, i));
@@ -112,8 +155,9 @@
     cur = i;
     var s = slides[cur];
     s.classList.add('is-active');
-    stage.classList.toggle('is-cover', s.matches('.slide--cover, .hero, .crew') || s.dataset.scene === 'solution');
+    stage.classList.toggle('is-cover', s.classList.contains('slide--cover'));
     s.querySelectorAll('[data-count]').forEach(countUp);
+    if (s.querySelector('#term-body')) runDemo(); else stopDemo();
     renderMrz(cur);
     notes.textContent = s.dataset.notes || '';
     if (window.Scene3D) window.Scene3D.setScene(s.dataset.scene || 'none', anchorsOf(s));
