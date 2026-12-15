@@ -187,7 +187,7 @@ p { text-wrap: pretty; }
 
 /* Кинематографичная виньетка поверх 3D, под текстом */
 #stage::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: radial-gradient(130% 120% at 50% 50%, transparent 55%, rgba(0, 0, 0, .55) 100%); }
+  background: radial-gradient(130% 120% at 50% 50%, transparent 62%, rgba(0, 0, 0, .34) 100%); }
 
 /* Проявление заголовков по словам: из размытия и снизу */
 .w { display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(.4em) scale(1.04); }
@@ -438,6 +438,7 @@ p { text-wrap: pretty; }
 /* Заставка: печать сверху, название по центру */
 .cover-center { position: absolute; left: 50%; top: 610px; width: 2400px; transform: translateX(-50%); text-align: center; }
 .slide.is-active > .cover-center { transform: translateX(-50%); }
+.cover-center .display { margin-left: auto; margin-right: auto; }
 .cover-center .lead { margin: 24px auto 0; color: var(--muted); }
 .cover-who { margin-top: 40px; font-size: 38px; color: var(--muted); letter-spacing: .02em; }
 
@@ -609,3 +610,67 @@ p { text-wrap: pretty; }
 .slide--crew.is-active .crew-tags li:nth-child(2) { animation-delay: 1.75s; }
 .slide--crew.is-active .crew-tags li:nth-child(3) { animation-delay: 1.9s; }
 .slide--crew.is-active .crew-tags li:nth-child(4) { animation-delay: 2.05s; }
+
+/* Слайды-вопросы: заголовок сверху, стопка слоёв сайта по центру под ним */
+.hero-stack { position: absolute; left: 50%; top: 440px; width: 880px; height: 560px; margin-left: -440px; pointer-events: none; }
+.slide--hero .col-text { top: 270px; }
+.slide--refuse .hero-stack { left: auto; right: 260px; top: 260px; width: 700px; height: 520px; margin-left: 0; }
+
+/* Объекты и текст не перекрываются */
+.stat { gap: 190px; }
+.slide--stats .stats { max-width: 3300px; gap: 240px; }
+.demo-count { margin-top: 120px; }
+.slide--stats .stats:has(.human) { grid-template-columns: auto auto; justify-content: center; }
+.human li { white-space: nowrap; }
+
+/* Слайд «Как это работает»: конвейер из трёх станций, текст под каждой загорается вместе с ней */
+.slide--steps .steps { margin-top: 20px; gap: 120px; }
+.slide--steps .step { padding-top: 0; border-top: 0; text-align: center; }
+.slide--steps .step::before { display: none; }
+.slide--steps .step-viz { height: 420px; }
+.slide--steps .step h3 { font-size: 56px; display: flex; align-items: baseline; justify-content: center; gap: 22px; }
+.slide--steps .step-n { display: inline; font-size: 56px; font-weight: 300; margin: 0; color: var(--blue); }
+.slide--steps .step p { margin: 22px auto 0; max-width: 900px; font-size: 36px; }
+.slide--steps.is-active .step :is(h3, p) { animation: stepLit 7.5s linear .8s infinite both; }
+.slide--steps.is-active .step:nth-child(2) :is(h3, p) { animation-delay: 3.3s; }
+.slide--steps.is-active .step:nth-child(3) :is(h3, p) { animation-delay: 5.8s; }
+@keyframes stepLit {
+  0% { opacity: .62; }
+  3.3%, 16% { opacity: 1; text-shadow: 0 0 40px rgba(120, 180, 255, .45); }
+  24%, 100% { opacity: .62; text-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .slide--steps.is-active .step :is(h3, p) { animation: none; } }
+
+/* Слайд 3: число над залом ноутбуков */
+.slide--crowd .stats--one { margin-top: 48px; }
+.slide--crowd .stat { gap: 90px; }
+.slide--crowd .stat-num { font-size: 390px; text-shadow: 0 0 110px rgba(80, 150, 255, .6), 0 0 30px rgba(150, 195, 255, .35); }
+.slide--crowd .stat figcaption { font-size: 50px; max-width: 860px; }
+
+/* Слайд 5: числа над волной из 48 185 точек */
+.slide--swarm .stats { grid-template-columns: auto auto; justify-content: center; margin-top: 84px; gap: 160px; }
+.slide--swarm .stat { gap: 70px; }
+.slide--swarm .stat-num--long { font-size: 240px; }
+.slide--swarm .stat figcaption { font-size: 44px; max-width: 580px; }
+.slide--swarm .stat cite { text-wrap: balance; }
+.slide--swarm.is-active .stats > :nth-child(2) { animation-delay: 1.7s; }
+
+/* Слайды 6–26: раскладка под сцены из scenes4.js и scenes5.js */
+.slide--belt .stats--one { margin-top: 48px; }
+.slide--belt .stat { gap: 90px; }
+.slide--belt .stat-num { font-size: 390px; }
+.slide--belt .stat figcaption { font-size: 50px; max-width: 1020px; }
+.slide--chain .stats { margin-top: 50px; }
+.slide--chain .stat { gap: 70px; }
+.traction-big b { font-weight: 600; }
+.slide--road .road { margin-top: 330px; }
+.slide--price .price-wrap { margin-top: 76px; }
+.slide--crew .crew-copy { top: -70px; }
+.slide--who .who-item { text-align: center; }
+.slide--who .who-item p { margin-left: auto; margin-right: auto; }
+
+/* Если в системе отключена анимация, всё, что появляется анимацией, видно сразу */
+@media (prefers-reduced-motion: reduce) {
+  .was li, .slide--price .price, .price-sub, .crew-tags li, .w, .display--brand { opacity: 1 !important; clip-path: none !important; filter: none; transform: none; }
+  .was s::after { transform: scaleX(1) rotate(-7deg); }
+}

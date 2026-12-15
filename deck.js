@@ -66,7 +66,7 @@
 
   // Счётчики: число растёт от нуля до значения
   function countUp(el) {
-    var to = parseFloat(el.dataset.count), start = null, dur = 1500, delay = 350;
+    var to = parseFloat(el.dataset.count), start = null, dur = parseFloat(el.dataset.dur) || 1500, delay = parseFloat(el.dataset.delay) || 350;
     if (reduce) { el.textContent = to.toLocaleString('ru-RU'); return; }
     el.textContent = '0';
     function step(ts) {
@@ -87,8 +87,12 @@
     return { x: x, y: y, w: el.offsetWidth, h: el.offsetHeight, v: parseFloat(el.dataset.value) };
   }
   function anchorsOf(s) {
-    var m = {};
+    var m = {}, nums = [].slice.call(s.querySelectorAll('[data-count]'));
+    // мерим по итоговым числам: пока счётчик на нуле, «48 185» занимает место одной цифры, и 3D-кольцо встаёт не туда
+    var shown = nums.map(function (el) { var v = el.textContent; el.style.minWidth = ''; el.textContent = parseFloat(el.dataset.count).toLocaleString('ru-RU'); return v; });
     s.querySelectorAll('[data-anchor]').forEach(function (el) { (m[el.dataset.anchor] = m[el.dataset.anchor] || []).push(layoutRect(el)); });
+    var wide = nums.map(function (el) { return el.offsetWidth; });
+    nums.forEach(function (el, i) { el.style.minWidth = wide[i] + 'px'; el.textContent = shown[i]; });
     return m;
   }
   function refreshAnchors() {

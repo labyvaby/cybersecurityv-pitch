@@ -36,20 +36,21 @@
       </section>
 
       <!-- 2. Вопрос к залу -->
-      <section class="slide" data-scene="build" data-mrz="VOPROS"
+      <section class="slide slide--hero" data-scene="build" data-mrz="VOPROS"
         data-notes="[0:00–0:25] Здравствуйте! (Пауза.) Поднимите руку, кто уже вайбкодил — сам собирал сайт с нейросетью, просил кого-то это сделать или кому сотрудники уже приносили проект, собранный ИИ. (Пауза 2–3 секунды, смотреть в зал.) Почти все.">
         <div class="col-text">
           <h1 class="display">Кто уже вайбкодил?</h1>
         </div>
+        <div class="hero-stack" data-anchor="stack" aria-hidden="true"></div>
       </section>
 
       <!-- 3. Вайбкодят все -->
-      <section class="slide slide--stats" data-scene="stats" data-mrz="VAYBKODYAT<VSE"
+      <section class="slide slide--stats slide--crowd" data-scene="crowd" data-mrz="VAYBKODYAT<VSE"
         data-notes="[0:25–0:50] Это не мода — это уже норма. 84% разработчиков используют ИИ-инструменты. И не только разработчики: я преподаю IT-курсы, и вайбкодят мои студенты, коллеги, маркетологи, аналитики — все, кто дружит с ИИ. У вас в LinkedIn и Instagram, наверное, тоже лента из таких проектов.">
         <h2 class="title">Вайбкодят уже все</h2>
         <div class="stats stats--one">
           <figure class="stat">
-            <div class="stat-num" data-anchor="num" data-value="84"><b data-count="84">84</b><span>%</span></div>
+            <div class="stat-num" data-anchor="num" data-value="84"><b data-count="84" data-dur="2600">84</b><span>%</span></div>
             <figcaption>разработчиков используют или внедряют ИИ-инструменты
               <cite>Опрос разработчиков Stack Overflow, 2025</cite></figcaption>
           </figure>
@@ -57,25 +58,26 @@
       </section>
 
       <!-- 4. Второй вопрос -->
-      <section class="slide" data-scene="exposed" data-mrz="PROVERKA"
+      <section class="slide slide--hero" data-scene="leak" data-mrz="PROVERKA"
         data-notes="[0:50–1:05] А теперь вопрос: вы уверены в безопасности того, что собрали? (Пауза. Давить, а не спрашивать мягко.)">
         <div class="col-text">
           <h1 class="display glitch" data-text="А вы уверены в его безопасности?">А вы уверены в его безопасности?</h1>
         </div>
+        <div class="hero-stack" data-anchor="stack" aria-hidden="true"></div>
       </section>
 
       <!-- 5. Уязвимостей всё больше -->
-      <section class="slide slide--stats" data-scene="stats" data-mrz="UYAZVIMOSTI"
+      <section class="slide slide--stats slide--swarm" data-scene="swarm" data-mrz="UYAZVIMOSTI"
         data-notes="[1:05–1:35] Потому что уязвимостей всё больше. Только за 2025 год опубликовано больше 48 тысяч уязвимостей, почти 4 тысячи из них — критические. Вы помните громкие взломы последних лет — (назвать 2–3, которые знает зал). На слайде названий нет — только на словах.">
         <h2 class="title">Уязвимостей с каждым годом всё больше</h2>
         <div class="stats">
           <figure class="stat">
-            <div class="stat-num stat-num--long" data-anchor="num" data-value="100"><b data-count="48185">48&nbsp;185</b></div>
+            <div class="stat-num stat-num--long" data-anchor="num" data-value="100"><b data-count="48185" data-dur="2600">48&nbsp;185</b></div>
             <figcaption>уязвимостей (CVE) опубликовано за&nbsp;2025 год — рекорд
               <cite>Socket и The Stack по данным реестра CVE, 2025</cite></figcaption>
           </figure>
           <figure class="stat stat--warn">
-            <div class="stat-num stat-num--long" data-anchor="num" data-value="8"><b data-count="3984">3&nbsp;984</b></div>
+            <div class="stat-num stat-num--long" data-anchor="num" data-value="8"><b data-count="3984" data-delay="1900" data-dur="1900">3&nbsp;984</b></div>
             <figcaption>из них — критические
               <cite>Jerry Gamblin (Cisco) по данным NVD, 2025</cite></figcaption>
           </figure>
@@ -83,12 +85,12 @@
       </section>
 
       <!-- 6. ИИ не закладывает защиту сам -->
-      <section class="slide slide--stats" data-scene="stats" data-mrz="II<BEZ<ZASHCHITY"
+      <section class="slide slide--stats slide--belt" data-scene="belt" data-mrz="II<BEZ<ZASHCHITY"
         data-notes="[1:35–2:05] ИИ умеет всё — и защищать, и атаковать. Но он работает по инструкции человека. Если явно не написать «защити сайт от XSS, SQL-инъекций и брутфорса» — защиту он сам не заложит. Поэтому почти половина кода от ИИ содержит уязвимости из списка самых опасных.">
         <h2 class="title">ИИ делает только то, о&nbsp;чём его попросили</h2>
         <div class="stats stats--one">
           <figure class="stat stat--warn">
-            <div class="stat-num" data-anchor="num" data-value="45"><b data-count="45">45</b><span>%</span></div>
+            <div class="stat-num" data-anchor="num" data-value="45"><b data-count="45" data-dur="2600">45</b><span>%</span></div>
             <figcaption>кода от ИИ содержит уязвимости из списка самых опасных (OWASP Top&nbsp;10)
               <cite>Veracode, отчёт о безопасности кода от ИИ, 2025</cite></figcaption>
           </figure>
@@ -96,7 +98,7 @@
       </section>
 
       <!-- 7. Популярные модели отказываются -->
-      <section class="slide slide--refuse" data-scene="exposed" data-mrz="OTKAZ"
+      <section class="slide slide--refuse" data-scene="refuse" data-mrz="OTKAZ"
         data-notes="[2:05–2:35] А если вы захотите защитить сайт и попросите об этом ИИ — популярные модели общего назначения часто отказываются: это чувствительная тема, мы не поможем. (Это не про наш ИИ — у нас свой инструмент.) Вывод простой: кибербезопасность недоступна вайбкодерам. (Лучше заменить макет чата реальным скриншотом отказа.)">
         <h2 class="title">Популярные ИИ-модели отказываются помогать с&nbsp;безопасностью</h2>
         <div class="chat" aria-label="Пример отказа ИИ-ассистента">
@@ -107,7 +109,7 @@
       </section>
 
       <!-- 8. Разрыв -->
-      <section class="slide slide--gap" data-scene="gap" data-mrz="RAZRYV"
+      <section class="slide slide--gap" data-scene="abyss" data-mrz="RAZRYV"
         data-notes="[2:35–2:55] Получается разрыв. Сделать сайт — один вечер. Защитить его — недели работы специалиста и тысячи долларов.">
         <div class="gap">
           <div class="gap-side">
@@ -125,12 +127,12 @@
       </section>
 
       <!-- 9. Слабое место — человек -->
-      <section class="slide slide--stats" data-scene="stats" data-mrz="CHELOVEK"
+      <section class="slide slide--stats slide--chain" data-scene="chain" data-mrz="CHELOVEK"
         data-notes="[2:55–3:30] И главное. Самое слабое место в любой системе — человек: разработчик или пользователь. Не код и не ИИ. Люди ленивы и невнимательны — с этим никто не поспорит. 60% взломов связаны с человеческим фактором. Какой бы умный ИИ ни появился завтра, проблема останется, пока задачу ставит и заказывает человек.">
         <h2 class="title">Самое слабое место — человек</h2>
         <div class="stats">
           <figure class="stat stat--warn">
-            <div class="stat-num" data-anchor="num" data-value="60"><b data-count="60">60</b><span>%</span></div>
+            <div class="stat-num" data-anchor="num" data-value="60"><b data-count="60" data-dur="2200">60</b><span>%</span></div>
             <figcaption>взломов связаны с человеческим фактором
               <cite>Verizon, отчёт о расследовании утечек данных (DBIR), 2025</cite></figcaption>
           </figure>
@@ -142,7 +144,7 @@
       </section>
 
       <!-- 10. Рынок -->
-      <section class="slide slide--market" data-scene="market" data-mrz="RYNOK"
+      <section class="slide slide--market" data-scene="planet" data-mrz="RYNOK"
         data-notes="[3:30–3:55] Рынок. Мировой рынок сканирования уязвимостей — 1,75 миллиарда долларов в 2025 году. (Назвать SAM и SOM с источником.) Наш фокус на старте — малый бизнес и веб-студии, у которых нет своего специалиста по безопасности.">
         <div class="market-text">
           <h2 class="title">Рынок</h2>
@@ -152,11 +154,10 @@
             <li class="mk mk--som"><p class="mk-num"><span class="fill">[SOM]</span></p><p>Сколько клиентов берём за первые 2 года</p></li>
           </ul>
         </div>
-        <div class="market-viz" data-anchor="viz" aria-hidden="true"></div>
       </section>
 
       <!-- 11. Решение -->
-      <section class="slide" data-scene="seal" data-mrz="RESHENIE"
+      <section class="slide slide--solution" data-scene="solution" data-mrz="RESHENIE"
         data-notes="[3:55–4:15] Поэтому мы сделали CyberSecurityV. Это не разовая проверка, а подписка: вы подключаете свой сайт, и мы постоянно его проверяем и сообщаем, когда появляется новая угроза.">
         <div class="col-text">
           <h1 class="display display--brand">CyberSecurity<span class="v">V</span></h1>
@@ -165,30 +166,30 @@
       </section>
 
       <!-- 12. Как работает -->
-      <section class="slide slide--steps" data-scene="steps" data-mrz="KAK<RABOTAET"
+      <section class="slide slide--steps" data-scene="stations" data-mrz="KAK<RABOTAET"
         data-notes="[4:15–4:55] Как это работает. Первое: вы подтверждаете, что домен ваш, — записью в DNS или файлом на сайте. Мы не сканируем чужие сайты вглубь и не помогаем искать уязвимости конкурентов. Второе: запускаем глубокую проверку — XSS-атаки и SQL-инъекции, брутфорс входа, утечки секретов, открытые порты и базы, известные CVE, шифрование трафика. Третье: дальше мы мониторим сайт с договорённой периодичностью, и когда выходит новая уязвимость — экстренно перепроверяем и сообщаем вам. Сам ИИ-агент такого не сделает: никто не просит его каждый день проверять новые уязвимости. Мы — делаем.">
         <h2 class="title">Как это работает</h2>
         <ol class="steps">
           <li class="step" data-anchor="step">
-            <span class="step-n" data-anchor="stepn">1</span>
-            <h3>Подтверждаете домен</h3>
+            <div class="step-viz" data-anchor="station" aria-hidden="true"></div>
+            <h3><span class="step-n">1</span>Подтверждаете домен</h3>
             <p>Запись в DNS или файл на сайте. Чужие сайты вглубь не сканируем и уязвимости конкурентов не ищем.</p>
           </li>
           <li class="step" data-anchor="step">
-            <span class="step-n" data-anchor="stepn">2</span>
-            <h3>Глубокая проверка</h3>
+            <div class="step-viz" data-anchor="station" aria-hidden="true"></div>
+            <h3><span class="step-n">2</span>Глубокая проверка</h3>
             <p>XSS и SQL-инъекции, брутфорс входа, утечки секретов, открытые порты и базы, известные CVE, шифрование.</p>
           </li>
           <li class="step" data-anchor="step">
-            <span class="step-n" data-anchor="stepn">3</span>
-            <h3>Мониторинг и сертификат</h3>
+            <div class="step-viz" data-anchor="station" aria-hidden="true"></div>
+            <h3><span class="step-n">3</span>Мониторинг и сертификат</h3>
             <p>Проверки по расписанию, экстренная перепроверка при новой уязвимости, сертификат и значок для сайта.</p>
           </li>
         </ol>
       </section>
 
       <!-- 13. Что видно снаружи -->
-      <section class="slide slide--probe" data-scene="probe" data-mrz="CHTO<VIDNO<SNARUZHI"
+      <section class="slide slide--probe" data-scene="watchers" data-mrz="CHTO<VIDNO<SNARUZHI"
         data-notes="[4:55–5:20] Что мы находим даже снаружи, без доступа к коду? Файл с паролями от базы открыт. Весь исходный код можно скачать. База данных отвечает прямо из интернета. От имени компании можно разослать письма клиентам. Это не взлом — это то, что лежит на поверхности, и именно это первым находят боты.">
         <div class="col-text col-text--wide">
           <h2 class="title">Что видит любой, кто посмотрит на ваш сайт снаружи</h2>
@@ -203,7 +204,7 @@
       </section>
 
       <!-- 14. Технология -->
-      <section class="slide slide--tech" data-scene="tech" data-mrz="TEHNOLOGIYA"
+      <section class="slide slide--tech" data-scene="towers" data-mrz="TEHNOLOGIYA"
         data-notes="[5:20–5:50] Что внутри. Каталог — 6 739 проверок по 15 направлениям: инъекции, брутфорс, утечки секретов, перехват трафика, открытые базы, известные уязвимости серверов. 99 проверок критического уровня. И важное: глубокие проверки — только для владельца домена. Мы не ломаем чужие сайты: это и этика, и закон.">
         <div class="tech-text">
           <h2 class="title">Что мы проверяем</h2>
@@ -220,7 +221,7 @@
       </section>
 
       <!-- 15. Демо -->
-      <section class="slide slide--demo" data-scene="demo" data-mrz="DEMO"
+      <section class="slide slide--demo" data-scene="scan" data-mrz="DEMO"
         data-notes="[5:50–6:20] Вот как это выглядит. Это только быстрая поверхностная проверка — глубокую публично не показываем, она опаснее. Сканер идёт по проверкам: DNS, почта, шифрование, заголовки, открытые файлы, порты. (Итог здесь — реальный скан нашего сайта. Если согласуете сайт для показа — называйте только число находок, без деталей.)">
         <div class="term" data-anchor="term">
           <div class="term-bar"><i></i><i></i><i></i><span>cybersecurityv.com — поверхностная проверка</span></div>
@@ -234,7 +235,7 @@
       </section>
 
       <!-- 16. Отчёт -->
-      <section class="slide slide--report" data-scene="none" data-mrz="OTCHET"
+      <section class="slide slide--report" data-scene="verdict" data-mrz="OTCHET"
         data-notes="[6:20–6:50] Результат — оценка от A до F, понятная как школьная. Сертификат выдаём, только если уровень безопасности выше порога. Слева — сайт, который прошёл: оценка A, критичных проблем нет. Справа — типичный сайт, собранный за вечер: оценка F, открытые пароли и база, сертификата не будет, пока не исправит. И к каждой проблеме — что именно прописать.">
         <div class="reports">
           <article class="report report--ok">
@@ -270,7 +271,7 @@
       </section>
 
       <!-- 17. Сертификат -->
-      <section class="slide slide--cert" data-scene="cert" data-mrz="SERTIFIKAT"
+      <section class="slide slide--cert" data-scene="guilloche" data-mrz="SERTIFIKAT"
         data-notes="[6:50–7:10] Результат — не PDF, который никто не читает. Это сертификат с уровнем от V1 до V4 и запись в публичном реестре с криптографической подписью. Подделать нельзя: любой клиент откроет страницу и проверит.">
         <article class="cert-card" aria-label="Пример сертификата">
           <p class="cert-kicker">Пример сертификата</p>
@@ -291,7 +292,7 @@
       </section>
 
       <!-- 18. Уязвимая аудитория -->
-      <section class="slide slide--who" data-scene="who" data-mrz="AUDITORIYA"
+      <section class="slide slide--who" data-scene="clients" data-mrz="AUDITORIYA"
         data-notes="[7:10–7:35] Уязвимая аудитория — малый и средний бизнес, веб-студии и фрилансеры, стартапы. Официальная сертификация безопасности — ISO 27001, SOC 2 — стоит от 8 тысяч долларов в первый год, требует ежегодных аудитов и своего специалиста. Для них это недоступно. Эту свободную нишу мы и занимаем.">
         <h2 class="title">Уязвимая аудитория</h2>
         <p class="who-lead">ISO&nbsp;27001 и SOC&nbsp;2 стоят от&nbsp;$8&nbsp;000 в&nbsp;первый год и требуют ежегодных аудитов — им это недоступно</p>
@@ -303,7 +304,7 @@
       </section>
 
       <!-- 19. Это дорого -->
-      <section class="slide slide--price" data-scene="price" data-mrz="ALTERNATIVY"
+      <section class="slide slide--price" data-scene="coins" data-mrz="ALTERNATIVY"
         data-notes="[7:35–7:55] Почему не подходят текущие решения? Мы не говорим, что они плохие. Ключевое одно: это дорого. Сертификация ISO 27001 или SOC 2 — от восьми тысяч долларов в первый год и аудит каждый год. Ручной пентест — обычно от четырёх тысяч долларов за одну проверку. (Пауза, цены зачёркиваются.) У нас — пять долларов в месяц, и мониторинг уже внутри.">
         <h2 class="title">Почему не подходят текущие решения? Это дорого</h2>
         <div class="price-wrap">
@@ -311,13 +312,13 @@
             <li><s>$8&nbsp;000+</s><span>сертификация ISO&nbsp;27001 / SOC&nbsp;2, первый год</span></li>
             <li><s>$4&nbsp;000+</s><span>ручной пентест, за каждую проверку</span></li>
           </ul>
-          <p class="price" data-anchor="price"><b>$5</b><span>в месяц</span></p>
+          <p class="price" data-anchor="price"><b data-anchor="tag">$5</b><span data-anchor="tag">в месяц</span></p>
           <p class="price-sub">CyberSecurity<span class="v">V</span>: мониторинг уже входит в подписку</p>
         </div>
       </section>
 
       <!-- 20. Модель -->
-      <section class="slide slide--money" data-scene="money" data-mrz="MODEL"
+      <section class="slide slide--money" data-scene="pipe" data-mrz="MODEL"
         data-notes="[7:55–8:20] Как зарабатываем — подписка. 5 долларов в месяц за один сайт: регулярные проверки, экстренная перепроверка при новых уязвимостях, сертификат и значок. И второй уровень — AI-проверка за 100 долларов в месяц: ИИ заходит на сайт как тестировщик, пробует формы, вход, админку. Это и проверка безопасности, и тестирование.">
         <h2 class="title">Как мы зарабатываем: подписка</h2>
         <ol class="funnel funnel--2">
@@ -328,7 +329,7 @@
       </section>
 
       <!-- 21. Что уже работает -->
-      <section class="slide slide--ready" data-scene="seal-small" data-mrz="GOTOVO"
+      <section class="slide slide--ready" data-scene="proof" data-mrz="GOTOVO"
         data-notes="[8:20–8:40] Это не идея на слайдах. Продукт работает: сайт, сканер, личный кабинет, подтверждение домена, история проверок, подпись реестра. И уже 23 проекта используют CyberSecurityV.">
         <h2 class="title">Это уже работает</h2>
         <div class="ready">
@@ -339,14 +340,14 @@
             <li>Публичный реестр с криптографической подписью</li>
           </ul>
           <div class="traction">
-            <p class="traction-big">23</p>
+            <p class="traction-big"><b data-count="23" data-dur="2600">23</b></p>
             <p>проекта используют CyberSecurity<span class="v">V</span></p>
           </div>
         </div>
       </section>
 
       <!-- 22. План -->
-      <section class="slide slide--road" data-scene="road" data-mrz="PLAN"
+      <section class="slide slide--road" data-scene="ascent" data-mrz="PLAN"
         data-notes="[8:40–8:55] План простой. Продукт работает. Дальше — продвижение. Цель года — [N] клиентов.">
         <h2 class="title">План</h2>
         <ol class="road">
@@ -357,7 +358,7 @@
       </section>
 
       <!-- 23. Команда -->
-      <section class="slide slide--crew" data-scene="constellation" data-mrz="KOMANDA"
+      <section class="slide slide--crew" data-scene="crew7" data-mrz="KOMANDA"
         data-notes="[8:55–9:10] Кто делает продукт. В команде семь человек, все — IT-специалисты. Вместе мы сделали сканер, личный кабинет, историю проверок и реестр.">
         <div class="crew-copy">
           <p>Команда CyberSecurity<span class="v">V</span></p>
@@ -369,7 +370,7 @@
       </section>
 
       <!-- 24. Видение -->
-      <section class="slide slide--vision" data-scene="vision" data-mrz="VIDENIE"
+      <section class="slide slide--vision" data-scene="horizon" data-mrz="VIDENIE"
         data-notes="[9:10–9:25] Наше видение. Когда-то замок HTTPS в браузере стал нормой — без него сайту не доверяют. Мы хотим, чтобы вот такой значок проверки стал такой же нормой для каждого сайта.">
         <div class="col-text">
           <h2 class="display">Значок проверки на&nbsp;каждом сайте</h2>
@@ -379,11 +380,10 @@
             <span class="badge-ok" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="vision-viz" data-anchor="globe" aria-hidden="true"></div>
       </section>
 
       <!-- 25. Запрос -->
-      <section class="slide slide--ask" data-scene="ask" data-mrz="ZAPROS"
+      <section class="slide slide--ask" data-scene="invest" data-mrz="ZAPROS"
         data-notes="[9:25–9:45] Поэтому я здесь. Мы привлекаем 100 тысяч долларов за 10% компании. Деньги — на рост: маркетинг и продвижение, просвещение и семинары, отдел продаж. Цель через год — [ЦЕЛЬ]. (Говорить спокойно и уверенно.)">
         <div class="ask">
           <div class="ask-head">
@@ -404,7 +404,7 @@
       </section>
 
       <!-- 26. Финал -->
-      <section class="slide slide--final" data-scene="seal-final" data-mrz="SPASIBO"
+      <section class="slide slide--final" data-scene="finale" data-mrz="SPASIBO"
         data-notes="[9:45–10:00] ИИ создаёт сайты мгновенно. Мы защищаем их постоянно. QR-код на экране — проверьте свой сайт. Адрес: кибер-секьюрити-ВИ точка ком (чётко, с «V» на конце). Жду вас после выступления. Спасибо!">
         <div class="final">
           <div class="final-text">
@@ -426,7 +426,8 @@
 <script src="qr.js"></script>
 <script src="scene3d.js"></script>
 <script src="scenes2.js"></script>
-<script src="scenes3.js"></script>
+<script src="scenes4.js"></script>
+<script src="scenes5.js"></script>
 <script src="deck.js"></script>
 </body>
 </html>

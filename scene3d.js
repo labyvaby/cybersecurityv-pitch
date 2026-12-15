@@ -60,7 +60,8 @@
 
   // ---------- Настроение сцены: цвет света ----------
   var MOODS = {
-    none: [140, 175, 235], build: [140, 175, 235], exposed: [255, 80, 80], scan: [70, 140, 255],
+    none: [140, 175, 235], refuse: [255, 80, 80], abyss: [235, 110, 130], chain: [235, 110, 130], watchers: [255, 85, 85], belt: [70, 130, 255], planet: [70, 130, 255], solution: [90, 140, 255], stations: [70, 140, 255],
+    towers: [110, 140, 255], guilloche: [165, 160, 255], coins: [200, 180, 150], crew7: [60, 140, 255], horizon: [80, 140, 255], invest: [200, 180, 150], finale: [90, 140, 255], crowd: [70, 130, 255], swarm: [60, 120, 255], build: [140, 175, 235], exposed: [255, 80, 80], leak: [255, 80, 80], scan: [70, 140, 255],
     gap: [235, 110, 130], probe: [255, 85, 85], demo: [70, 140, 255], tech: [150, 165, 255], cert: [165, 160, 255], vision: [140, 160, 255], money: [200, 180, 150], ask: [165, 160, 255], seal: [165, 160, 255], 'seal-final': [165, 160, 255], 'seal-small': [150, 175, 255], intro: [165, 160, 255], price: [50, 130, 255], constellation: [60, 140, 255],
   };
   var mood = MOODS.none.slice();
@@ -89,11 +90,11 @@
   // ---------- Фон: свечение, сетка, звёзды ----------
   function drawAmbient(t) {
     var a = .11;
-    if (scene === 'exposed') a = .13 + .07 * Math.sin(t * .0045);
+    if (scene === 'exposed' || scene === 'leak') a = .13 + .07 * Math.sin(t * .0045);
     var g = ctx.createRadialGradient(2700, 540, 0, 2700, 540, 1700);
     g.addColorStop(0, moodCss(a)); g.addColorStop(1, moodCss(0));
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    if (scene === 'exposed' && !reduce) {
+    if ((scene === 'exposed' || scene === 'leak') && !reduce) {
       // тревожная красная кайма по краям
       var e = ctx.createRadialGradient(1920, 540, 900, 1920, 540, 2300);
       e.addColorStop(0, 'rgba(255,60,60,0)');
@@ -527,7 +528,7 @@
 
   // Команда: семь щитов на наклонной орбите вокруг текста
   function constellation(t, a, since) {
-    var cx = 1920, cy = 560, RX = 1480, RY = 330, N = 7;
+    var cx = 1920, cy = 560, RX = 1480, RY = 360, N = 7;
     var base = reduce ? .35 : t * .00011 + .35;
     function at(th) { var d = (Math.sin(th) + 1) / 2; return { x: cx + Math.cos(th) * RX, y: cy + Math.sin(th) * RY, d: d }; }
     ctx.save();
@@ -551,7 +552,7 @@
     // связи: семиугольник через всю команду
     var lk = reduce ? 1 : ease((since - 700) / 900);
     for (i = 0; i < N; i++) {
-      var A = pts[i], B = pts[(i + 2) % N];
+      var A = pts[i], B = pts[(i + 1) % N];
       ctx.strokeStyle = 'rgba(90,170,255,' + .16 * a * lk * (A.d + B.d) + ')'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
     }
@@ -617,10 +618,16 @@
           ctx.beginPath(); ctx.ellipse(cx, cy, R, R * .32, 0, 0, TAU); ctx.stroke();
         }
       }
-      // ореол за ценой: два наклонных кольца с искрами
+      // ореол за ценой: два наклонных кольца с искрами; за самой надписью «$5 в месяц» не рисуется
       var hk = reduce ? 1 : ease(after / 900);
+      ctx.save();
+      if (A && A.tag && A.tag.length) {
+        ctx.beginPath(); ctx.rect(0, 0, 3840, 1080);
+        A.tag.forEach(function (g) { ctx.rect(g.x - 40, g.y - 10, g.w + 80, g.h + 20); });
+        ctx.clip("evenodd");
+      }
       for (var r2 = 0; r2 < 2; r2++) {
-        var rx = (r2 ? 1080 : 860) * (.85 + .15 * hk), ry = rx * .13, rot = r2 ? -.06 : .05;
+        var rx = (r2 ? 1080 : 860) * (.85 + .15 * hk), ry = (r2 ? 150 : 140) * (.85 + .15 * hk), rot = r2 ? -.015 : .012;
         ctx.strokeStyle = 'rgba(70,160,255,' + (r2 ? .22 : .35) * a * hk + ')'; ctx.lineWidth = r2 ? 2 : 3;
         ctx.beginPath(); ctx.ellipse(cx, cy + 10, rx, ry, rot, 0, TAU); ctx.stroke();
         for (var sp = 0; sp < 5; sp++) {
@@ -632,14 +639,80 @@
           ctx.fillStyle = sg; ctx.fillRect(sx2 - sr, sy2 - sr, sr * 2, sr * 2);
         }
       }
+      ctx.restore();
     }
     ctx.restore();
   }
 
+  // Стопка слоёв в «главной» подаче: по месту якоря data-anchor="stack", с постаментом,
+  // орбитой, световым столбом и поднимающимися частицами. Без якоря — прежнее место справа.
+  var HERO_PARTS = [];
+  for (var hp = 0; hp < 90; hp++) HERO_PARTS.push({ a: Math.random() * TAU, r: 120 + Math.random() * 380, u: Math.random(), sp: .6 + Math.random() * .8, f: Math.random() });
+  function stackAt(t, since, mode, alpha, A) {
+    var r = A && A.stack && A.stack[0];
+    if (!r) return drawStack(t, since, mode, 3330, 560, alpha);
+    var cx = r.x + r.w / 2, cy = r.y + r.h / 2, sc = r.w / 1100;
+    var bad = mode === 'exposed', rgb = bad ? '255,95,95' : '124,200,255';
+    var ap = reduce ? 1 : ease(since / 900), al = alpha * ap;
+    var P = cam(reduce ? .3 : t * .00022, -.5, 0, 0);
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(sc, sc);
+
+    // постамент: мягкое свечение и светящийся эллипс под стопкой
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var g = ctx.createRadialGradient(0, 250, 0, 0, 250, 620);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + .32 * al + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g; ctx.save(); ctx.translate(0, 250); ctx.scale(1, .26); ctx.beginPath(); ctx.arc(0, 0, 620, 0, TAU); ctx.restore(); ctx.fill();
+    // световой столб сквозь стопку
+    var col = ctx.createLinearGradient(0, 260, 0, -460);
+    col.addColorStop(0, 'rgba(' + rgb + ',' + .28 * al + ')'); col.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = col; ctx.fillRect(-90, -460, 180, 720);
+    ctx.restore();
+
+    // орбита: дальняя половина до стопки, ближняя — после
+    function ring(front) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      var R = 450, y = 175, prev = null;
+      for (var k = 0; k <= 120; k++) {
+        var an = k / 120 * TAU, q = P(Math.cos(an) * R, y, Math.sin(an) * R);
+        if (prev && ((q[2] < 0) === front)) {
+          ctx.strokeStyle = foil(k / 120, (front ? .75 : .3) * al); ctx.lineWidth = front ? 3 : 2;
+          ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        }
+        prev = q;
+      }
+      for (var b = 0; b < 3; b++) {
+        var ba = (reduce ? 0 : t * .0009) + b * TAU / 3, bq = P(Math.cos(ba) * R, y, Math.sin(ba) * R);
+        if ((bq[2] < 0) !== front) continue;
+        var bg = ctx.createRadialGradient(bq[0], bq[1], 0, bq[0], bq[1], 34);
+        bg.addColorStop(0, 'rgba(230,245,255,' + .95 * al + ')'); bg.addColorStop(1, 'rgba(' + rgb + ',0)');
+        ctx.fillStyle = bg; ctx.fillRect(bq[0] - 34, bq[1] - 34, 68, 68);
+      }
+      ctx.restore();
+    }
+    ring(false);
+    var holes = drawStack(t, since, mode, 0, 0, alpha);
+    ring(true);
+
+    // частицы поднимаются сквозь стопку
+    if (!reduce) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      HERO_PARTS.forEach(function (p) {
+        var u = (t * .00012 * p.sp + p.u) % 1, y = 240 - u * 720;
+        var q = P(Math.cos(p.a) * p.r, y, Math.sin(p.a) * p.r), s = 2 + 2 * (1 - u);
+        ctx.fillStyle = bad ? 'rgba(255,140,140,' + Math.sin(u * Math.PI) * .8 * al + ')' : foil(p.f, Math.sin(u * Math.PI) * .85 * al);
+        ctx.fillRect(q[0] - s / 2, q[1] - s / 2, s, s);
+      });
+      ctx.restore();
+    }
+    ctx.restore();
+    return (holes || []).map(function (h) { return [cx + h[0] * sc, cy + h[1] * sc]; });
+  }
+
   var LAYOUT = {
     intro: function (t, a, s) { drawSeal(t, s, 1920, 330, 250, a, { rays: true, orbit: true }); },
-    build: function (t, a, s) { drawStack(t, s, 'build', 3330, 560, a); },
-    exposed: function (t, a, s) { drawStack(t, s, 'exposed', 3330, 560, a); },
+    build: function (t, a, s, A) { stackAt(t, s, 'build', a, A); },
+    exposed: function (t, a, s, A) { stackAt(t, s, 'exposed', a, A); },
     scan: function (t, a, s) { drawStack(t, s, 'scan', 3000, 560, a); },
     // текст по центру — печати по краям, симметрично
     seal: function (t, a, s) { drawSeal(t, s, 420, 540, 230, a, { orbit: true }); drawSeal(t, s, 3420, 540, 230, a, { rays: true, orbit: true }); },
@@ -680,7 +753,7 @@
     var k = Math.min(1, (t - switchAt) / FADE);
     if (k < 1 && prevScene !== scene && LAYOUT[prevScene]) LAYOUT[prevScene](t, 1 - k, 1e6, anchorsBy[prevScene] || {});
     if (LAYOUT[scene]) LAYOUT[scene](t, k, t - sceneStart, anchorsBy[scene] || {});
-    if (scene === 'exposed') glitchFrame(t, t - sceneStart);
+    if (scene === 'exposed' || (scene === 'leak' && t - sceneStart > 1500)) glitchFrame(t, t - sceneStart);
     requestAnimationFrame(frame);
   }
 
