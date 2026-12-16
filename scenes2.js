@@ -130,15 +130,17 @@
     function slab(P, y, al, flash, dark) {
       var top = rrect(P, -SW, -SD, SW, SD, 34, y), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
       top.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
-      // торец стекла
-      ctx.save();
-      ctx.beginPath(); ctx.rect(-4000, -3000, 8000, 6000); trace(top); ctx.clip('evenodd');
-      var e = ctx.createLinearGradient(x0, 0, x1, 0);
+      // торец стекла: полоса под нижним краем контура
+      var e = ctx.createLinearGradient(x0, 0, x1, 0), N = top.length, low = rrect(P, -SW, -SD, SW, SD, 34, y + TH), sg = 0, vis = [], k;
       e.addColorStop(0, 'rgba(' + mx('60,130,255', '255,60,74') + ',' + al + ')'); e.addColorStop(.34, 'rgba(' + mx('175,235,255', '255,196,180') + ',' + al + ')');
       e.addColorStop(.6, 'rgba(' + mx('90,150,255', '255,92,92') + ',' + al + ')'); e.addColorStop(1, 'rgba(' + mx('120,110,235', '190,48,104') + ',' + al + ')');
-      ctx.fillStyle = e;
-      for (var k = 4; k >= 1; k--) { ctx.beginPath(); trace(rrect(P, -SW, -SD, SW, SD, 34, y + TH * k / 4)); ctx.fill(); }
-      ctx.restore();
+      for (k = 0; k < N; k++) { var t0 = top[k], t1 = top[(k + 1) % N]; sg += t0[0] * t1[1] - t1[0] * t0[1]; }
+      for (k = 0; k < N; k++) vis.push((top[(k + 1) % N][0] - top[k][0]) * (sg > 0 ? -1 : 1) > 0); // край смотрит вниз
+      for (k = 0; k < N; k++) if (vis[k] && !vis[(k + N - 1) % N]) {
+        var edge = [], back = [], j = k; edge.push(top[j]); back.unshift(low[j]);
+        while (vis[j]) { j = (j + 1) % N; edge.push(top[j]); back.unshift(low[j]); if (j === k) break; }
+        ctx.beginPath(); trace(edge.concat(back)); ctx.fillStyle = e; ctx.fill();
+      }
       // грань
       var g = ctx.createLinearGradient(x0 + (x1 - x0) * .65, y0, x0 + (x1 - x0) * .35, y1);
       if (dark) { g.addColorStop(0, 'rgba(' + mx('9,20,44', '32,8,18') + ',' + .96 * al + ')'); g.addColorStop(1, 'rgba(' + mx('18,42,92', '86,18,32') + ',' + .94 * al + ')'); }
@@ -421,6 +423,7 @@
     var GLOW = {};
     function blob(x, y, rx, ry, rgb, a) {
       if (a < .01) return;
+      if (K.gx) { ctx.blob(x, y, rx, ry, rgb, a); return; }
       var c = GLOW[rgb];
       if (!c) {
         c = GLOW[rgb] = document.createElement('canvas'); c.width = c.height = 128;
@@ -535,7 +538,7 @@
   // Точки появляются вместе с первым счётчиком, краснеют вместе со вторым; справа волна встаёт стеной.
   // Рисует WebGL; если его нет — те же точки выводятся обычным canvas.
   (function () {
-    var N = 48185, RED = 3984, pts = null, gl = null, cv = null, prog = null, U = {}, ready = false, dead = false;
+    var N = 48185, RED = 3984, pts = null, prog = null, buf = null, U = {}, made = -1, dead = !K.gx;
     var D1 = 350, T1 = 2600, D2 = 1900, T2 = 1900; // совпадают с data-delay и data-dur счётчиков
 
     function make() { // x −1..1, глубина 0..1, случайность, очередь появления, очередь покраснения (−1 — обычная)
@@ -564,33 +567,20 @@
       'v=vec4(q,p*sp*mix(.35+.55*cr,1.,h)*mix(1.,.72,d));red=h;y-=h*12.*k;' +
       'gl_PointSize=max(1.5,mix((3.2+a.z*2.6)*k,(14.+a.z*7.)*k,h)+pop*26.*k)*px;' +
       'gl_Position=vec4(x*1.005,1.-y/540.,0.,1.);}';
-    var FS = 'precision mediump float;varying vec4 v;varying float red;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;' +
+    var FS = 'precision mediump float;varying vec4 v;varying float red;uniform float al;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;' +
       'float soft=1.-smoothstep(.35,1.,d),halo=pow(1.-d,1.8)*.8+(1.-smoothstep(.12,.34,d));float a=mix(soft,halo,red)*v.a;' +
-      'vec3 c=v.rgb+red*vec3(.5,.34,.3)*(1.-smoothstep(0.,.26,d));gl_FragColor=vec4(c*a,a);}';
-    function init() {
-      make();
-      try {
-        cv = document.createElement('canvas');
-        gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
-        if (!gl) throw 0;
-        prog = gl.createProgram();
-        [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (q) {
-          var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s);
-          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-          gl.attachShader(prog, s);
-        });
-        gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-        gl.useProgram(prog);
-        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
-        var a = gl.getAttribLocation(prog, 'a'), r = gl.getAttribLocation(prog, 'r');
-        gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 20, 0);
-        gl.enableVertexAttribArray(r); gl.vertexAttribPointer(r, 1, gl.FLOAT, false, 20, 16);
-        ['t', 'e', 'c', 'px'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
-        cv.addEventListener('webglcontextlost', function () { dead = true; });
-      } catch (err) { dead = true; if (err && err.message) console.warn('Волна без WebGL:', err.message); }
-      ready = true;
-    }
+      'vec3 c=v.rgb+red*vec3(.5,.34,.3)*(1.-smoothstep(0.,.26,d));gl_FragColor=vec4(c*a*al,0.);}';
+    function wave(T, e, c, al) { return function (gl, gen, px) { // рисуется внутри общего кадра gfx.js
+      if (made !== gen) { // первый показ или видеокарта сбросила память
+        made = gen; prog = K.gx.program(VS, FS, ['a', 'r']);
+        buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, pts, gl.STATIC_DRAW);
+        ['t', 'e', 'c', 'px', 'al'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+      }
+      gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 20, 16);
+      gl.uniform1f(U.t, T % 10000); gl.uniform1f(U.e, e); gl.uniform1f(U.c, c); gl.uniform1f(U.px, px); gl.uniform1f(U.al, al);
+      gl.drawArrays(gl.POINTS, 0, N);
+    }; }
     function step(a, b, x) { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }
     function plain(t, e, c, al) { // запасной вывод без WebGL, та же форма волны
       for (var pass = 0; pass < 2; pass++) {
@@ -607,7 +597,7 @@
     }
 
     S.register('swarm', function (t, a, since, A) {
-      if (!ready) init();
+      if (!pts) make();
       var e = expo(since, D1, T1), c = expo(since, D2, T2), T = reduce ? 4 : t * .001, n = A.num || [];
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.save(); ctx.translate(1920, 900); ctx.scale(1, .16); glow(0, 0, 2300, '40,100,255', .42 * e * a); ctx.restore();
@@ -616,14 +606,8 @@
         ctx.save(); ctx.translate(r.x + r.w / 2, r.y + r.h / 2); ctx.scale(1, .5);
         glow(0, 0, r.w * .95, i ? '255,60,70' : '60,130,255', (i ? .34 * c : .3 * e) * a); ctx.restore();
       });
-      if (!dead) {
-        var px = K.px(), w = Math.max(1, Math.round(3840 * px)), h = Math.max(1, Math.round(1080 * px));
-        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-        gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform1f(U.t, T % 10000); gl.uniform1f(U.e, e); gl.uniform1f(U.c, c); gl.uniform1f(U.px, px);
-        gl.drawArrays(gl.POINTS, 0, N);
-        ctx.globalAlpha = a; ctx.drawImage(cv, 0, 0, 3840, 1080);
-      } else plain(T, e, c, a);
+      if (!dead) ctx.custom(wave(T, e, c, a));
+      else plain(T, e, c, a);
       ctx.restore();
     });
   })();

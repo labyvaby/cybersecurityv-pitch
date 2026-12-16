@@ -174,7 +174,7 @@
   reg('verdict', function (t, a, s) {
     var e = ease(s / 1300), lx = 620, rx = 3220, dy = 650, R = 284, war = reduce ? 0 : ease((s - 1500) / 900), hurt = ease((s - 2400) / 1200), k;
     halo(lx, 620, 640, 520, GREEN, .46 * a * e); halo(rx, 620, 640, 520, RED, (.4 + (reduce ? 0 : .1 * Math.sin(t * .005) * hurt)) * a * e);
-    sea(t, a, { top: 930, lift: 30, amp: .4, e: e, n: 11000, col: function (x, cr, rn) { var f = smooth(x * 1.6 + .5), c = mix([.05, .62, .42], [.95, .16, .22], f); return mix(mix(c, [.04, .1, .3], .45 * (1 - cr)), WHITE, cr > .8 ? (cr - .8) * 2 : 0); } });
+    sea(t, a, { top: 930, lift: 30, amp: .4, e: e, n: 11000, gl: 'mix(mix(mix(vec3(.05,.62,.42),vec3(.95,.16,.22),smoothstep(0.,1.,x*1.6+.5)),vec3(.04,.1,.3),.45*(1.-cr)),WHITE,max(0.,cr-.8)*2.)', col: function (x, cr, rn) { var f = smooth(x * 1.6 + .5), c = mix([.05, .62, .42], [.95, .16, .22], f); return mix(mix(c, [.04, .1, .3], .45 * (1 - cr)), WHITE, cr > .8 ? (cr - .8) * 2 : 0); } });
     dome(t, lx, dy, R, a * ease((s - 500) / 1200), [.06, .52, .36], [.55, 1, .82]);
     D.flush();
     var jolt = hurt && !reduce ? Math.sin(t * .05) * 5 * Math.max(0, Math.sin(t * .0031)) : 0;
@@ -297,6 +297,10 @@
   function mountain(H, s0, f, a) {
     if (a < .01 || s0 <= 0) return;
     halo(H.x, 820, 700, 400, mix(GOLD, [.5, .25, .3], f), (.5 - .34 * f) * a * ease(s0 / 700));
+    if (K.gx && a === 1 && (f === 0 || f === 1) && s0 > 2400) { ctx.keep('heap' + H.x + f, function () { pile(H, 1e5, f, a); }); return; } // гора стоит: рисуем из памяти
+    pile(H, s0, f, a);
+  }
+  function pile(H, s0, f, a) {
     H.L.forEach(function (c) {
       var k = 1 - c.r * .07, g = ease((s0 - 80 - c.d * 1.6) / 600);
       stack(H.x + c.c * 104 * k, 1010 - c.r * 46, 46 * k, Math.max(1, Math.round(c.n * g)), 345 * k * g, a * Math.min(1, g * 3), f * .92);
@@ -498,7 +502,9 @@
     list.forEach(function (w) {
       var n = w.n, dif = Math.max(0, -n[0] * .42 - n[1] * .6 - n[2] * .68), rim = Math.pow(1 - Math.abs(n[2]), 2), g = Math.max(0, 1 - Math.abs(w.q.c[1] - glint) * 9);
       var c = mix(mix(w.mat.lo, w.mat.hi, .08 + .92 * dif * dif), [.25, .62, 1], rim * .45); c = mix(c, WHITE, Math.min(.9, Math.pow(dif, 12) * .6 + g * .45 + w.hit * .7));
-      path(w.q.p.map(function (v) { return pt([v[0] + w.mv[0], v[1] + w.mv[1], v[2] + w.mv[2]]); }));
+      var pp = w.q.p.map(function (v) { return pt([v[0] + w.mv[0], v[1] + w.mv[1], v[2] + w.mv[2]]); });
+      if (K.gx) { ctx.facet(pp, c, al * Math.min(1, w.f * 2), Math.max(1, o.s * .0045), mix(c, SKY, .45), .8 * al * w.f); return; }
+      path(pp);
       ctx.fillStyle = css(c, al * Math.min(1, w.f * 2)); ctx.fill(); ctx.strokeStyle = css(mix(c, SKY, .45), .8 * al * w.f); ctx.lineWidth = Math.max(1, o.s * .0045); ctx.stroke();
     });
     function glow(p, w, col, k) { light(function () { [[w * 3.4, .28], [w * 1.7, .5], [w, 1]].forEach(function (z) { ctx.beginPath(); p.forEach(function (v, i) { var r = pt(v); if (i) ctx.lineTo(r[0], r[1]); else ctx.moveTo(r[0], r[1]); }); ctx.lineCap = 'round'; ctx.strokeStyle = css(col, z[1] * k * al); ctx.lineWidth = z[0] * o.s; ctx.stroke(); }); }); }
@@ -544,6 +550,10 @@
   var LAND = [], BADGE = [], PLR = 6600, PLY = 800 + 6600;
   for (i = 0; i < 22000; i++) LAND.push(rnd(-.34, .34), Math.pow(Math.random(), 1.5), Math.random());
   for (i = 0; i < 64; i++) BADGE.push({ th: rnd(-.32, .32), d: Math.pow(Math.random(), 1.3) * .86, at: 900 + i * 150, ph: Math.random(), rn: Math.random() });
+  var LANDS = null, LANDGL = { head: X.GLPAL, main: // то же, что в цикле ниже, но для видеокарты
+    'float h=a.x,d=a.y,r=a.z,n=sin(h*44.+d*3.)*cos(d*6.-h*17.)+sin(h*97.+2.+d*7.)*.5+sin(d*13.+h*23.)*.4;' +
+    'if(!(n<-.1&&r<.75)){float b=mod(h+u.x+.34,.68)-.34,k=1.+d*.9;P=vec2(1920.+sin(b)*u.y*k,u.z-cos(b)*u.y+d*300.+d*d*60.);S=(2.6+r*2.8)*k*1.35;' +
+    'C=n>.5?mix(GOLD,WHITE,r*.5):n>.1?mix(SKY,WHITE,r*.4):BLUE;A=(n>.1?.85:.4)*(r>.9?.6+.4*sin(mod(t*.003,6.28318)+r*900.):1.)*u.w;B=r>.965?1.:0.;}' };
   function ground(th, d, rot) { // точка поверхности: th — вдоль горизонта, d — от горизонта к зрителю
     var a = ((th + rot + .34) % .68 + .68) % .68 - .34, k = 1 + d * .9;
     return [1920 + Math.sin(a) * PLR * k, PLY - Math.cos(a) * PLR + d * 300 + d * d * 60, k];
@@ -553,7 +563,8 @@
     halo(1920, 830, 2300, 330, [.25, .5, 1], .75 * a * e); halo(1920, 815, 1500, 120, [.6, .85, 1], .6 * a * e);
     ctx.beginPath(); ctx.arc(1920, PLY, PLR, 0, TAU); var g = ctx.createLinearGradient(0, y0, 0, 1080); g.addColorStop(0, 'rgba(12,38,100,' + .96 * a * e + ')'); g.addColorStop(.5, 'rgba(5,16,44,' + .97 * a * e + ')'); g.addColorStop(1, 'rgba(3,9,26,' + .98 * a * e + ')'); ctx.fillStyle = g; ctx.fill();
     light(function () { [[26, '50,120,255', .3], [10, '110,180,255', .5], [3, '225,242,255', 1]].forEach(function (w) { ctx.strokeStyle = 'rgba(' + w[1] + ',' + w[2] * a * e + ')'; ctx.lineWidth = w[0]; ctx.beginPath(); ctx.arc(1920, PLY, PLR, -Math.PI / 2 - .34, -Math.PI / 2 + .34); ctx.stroke(); }); });
-    for (var k = 0; k < LAND.length; k += 3) {
+    if (K.gx) ctx.field('land', LANDS || (LANDS = new Float32Array(LAND)), LAND.length / 3, LANDGL, t, [rot, PLR, PLY, a * e]);
+    else for (var k = 0; k < LAND.length; k += 3) {
       var th = LAND[k], d = LAND[k + 1], rn = LAND[k + 2], n = Math.sin(th * 44 + d * 3) * Math.cos(d * 6 - th * 17) + Math.sin(th * 97 + 2 + d * 7) * .5 + Math.sin(d * 13 + th * 23) * .4, p = ground(th, d, rot);
       if (n < -.1 && rn < .75) continue;
       var tw = rn > .9 ? .6 + .4 * Math.sin(t * .003 + rn * 900) : 1;
@@ -601,7 +612,7 @@
   reg('finale', function (t, a, s) {
     var e = ease(s / 1500), f = ease((s - 300) / 2200);
     halo(1920, 1000, 2200, 300, BLUE, .45 * a * e); halo(340, 560, 620, 520, BLUE, .35 * a * e);
-    sea(t, a, { top: 865, lift: 50, amp: .55, e: e, col: function (x, cr, rn) { return rn < .14 ? mix(CYAN, VIO, x * .5 + .5) : deep(cr); } });
+    sea(t, a, { top: 865, lift: 50, amp: .55, e: e, gl: 'rn<.14?mix(CYAN,VIO,x*.5+.5):deep(cr)', col: function (x, cr, rn) { return rn < .14 ? mix(CYAN, VIO, x * .5 + .5) : deep(cr); } });
     dome(t, 340, 710, 330, a * ease((s - 900) / 1500), [.12, .4, 1], [.62, .95, 1]);
     shield(t, 3480, 545, 262, a, { form: f, far: 900, fall: 480, size: 5.4, ph: 1.2 });
     D.flush();

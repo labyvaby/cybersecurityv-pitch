@@ -309,4 +309,5 @@
   var start = parseInt((location.hash || '').slice(1), 10);
   document.fonts.ready.then(function () {}).catch(function () {});
   go(isNaN(start) ? 0 : start - 1);
+  if (window.Scene3D) window.addEventListener('load', function () { window.Scene3D.warm(slides.slice(1).map(function (s) { return [s.dataset.scene, anchorsOf(s)]; })); });
 })();

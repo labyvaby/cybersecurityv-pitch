@@ -51,6 +51,7 @@
         state = 1;
       } catch (e) { state = 2; }
     }
+    if (K.gx) return { add: K.gx.dot, flush: K.gx.dots }; // обычный путь: точки идут в общий кадр
     return {
       add: function (x, y, s, c, a, h) {
         if (n >= MAX || a < .012 || x < -40 || x > 3880 || y < -40 || y > 1120) return;
@@ -217,7 +218,19 @@
   var SEA = new Float32Array(15000 * 3);
   for (i = 0; i < SEA.length; i += 3) { SEA[i] = Math.random() * 2 - 1; SEA[i + 1] = Math.random(); SEA[i + 2] = Math.random(); }
   // o: top — горизонт, lift — подъём воды у краёв, amp — высота волны, e — появление, col(x, гребень, rn) → цвет, n — сколько точек
+  var SEAGL = { // та же формула для видеокарты; цвет задаёт сцена: o.gl — выражение от x, cr (гребень), rn
+    main: 'float x=a.x,d=a.y,rn=a.z,k=1.15-.73*d,wx=x*1920./k,wz=d*2200.,H=1090.-u.x;' +
+      'float q=sin(wx*.0022+t*.7+wz*.0012)*44.+sin(wx*.0051-t*1.05+wz*.0031)*22.+sin(wz*.006+wx*.0013+t*.9)*20.;' +
+      'float z=clamp((abs(x)-.62)/.38,0.,1.),l=pow(z*z*(3.-2.*z),1.4),cr=clamp(q/150.+.5+l*.15,0.,1.),p=clamp(u.w*1.3-rn*.3,0.,1.);' +
+      'P=vec2(1920.+x*1930.,1090.-H*pow(d,.75)-q*k*u.z-l*u.y*(.55+.45*d)+(1.-p)*160.);S=(2.6+rn*2.6)*k*1.3;C=col(x,cr,rn);A=(.22+.6*cr)*(1.-.3*d)*w.x*p;',
+    head: 'const vec3 BLUE=vec3(.18,.49,1.),SKY=vec3(.5,.76,1.),CYAN=vec3(.49,.95,.9),VIO=vec3(.62,.56,1.),GOLD=vec3(1.,.76,.36),WHITE=vec3(.9,.95,1.);' +
+      'vec3 deep(float c){return c>.72?mix(SKY,WHITE,(c-.72)*2.4):mix(vec3(.07,.2,.75),SKY,c/.72);}',
+  };
   function sea(t, al, o) {
+    if (K.gx && o.gl) {
+      ctx.field('sea' + o.gl, SEA, o.n || 15000, { head: SEAGL.head + 'vec3 col(float x,float cr,float rn){return ' + o.gl + ';}', main: SEAGL.main }, t * .001, [o.top || 790, o.lift == null ? 160 : o.lift, o.amp || .75, o.e == null ? 1 : o.e], [al, 0, 0, 0]);
+      return;
+    }
     var T = t * .001, top = o.top || 790, H = 1090 - top, lift = o.lift == null ? 160 : o.lift, amp = o.amp || .75, n = (o.n || 15000) * 3, e = o.e == null ? 1 : o.e;
     for (var i = 0; i < n; i += 3) {
       var x = SEA[i], d = SEA[i + 1], rn = SEA[i + 2], k = 1.15 - .73 * d, wx = x * 1920 / k, wz = d * 2200;
@@ -258,7 +271,7 @@
   }
 
   K.parts = { BLUE: BLUE, SKY: SKY, CYAN: CYAN, VIO: VIO, GOLD: GOLD, RED: RED, GREEN: GREEN, WHITE: WHITE, smooth: smooth, mix: mix, str: str, css: css, path: path, light: light, halo: halo, reg: reg,
-    D: D, cloud: cloud, shield: shield, dome: dome, sea: sea, deep: deep, card: card, tick: tick, plate: plate, person: personShape, BALL: BALL, BALL2: BALL2, BALL3: BALL3 };
+    D: D, cloud: cloud, shield: shield, dome: dome, sea: sea, deep: deep, card: card, tick: tick, plate: plate, person: personShape, GLPAL: SEAGL.head, BALL: BALL, BALL2: BALL2, BALL3: BALL3 };
 
   // ---------- 6. Конвейер кода ----------
   var LANES6 = [{ y: 806, s: .8, gap: 178, n: 26, sp: .052 }, { y: 1004, s: 1.2, gap: 264, n: 18, sp: .078 }];
@@ -430,7 +443,7 @@
   reg('solution', function (t, a, s) {
     var e = ease(s / 1500), f = ease((s - 300) / 2300);
     halo(1920, 980, 2200, 320, BLUE, .4 * a * e);
-    sea(t, a, { top: 850, lift: 60, amp: .6, e: e, col: function (x, cr, rn) { return rn < .12 ? mix(CYAN, VIO, x * .5 + .5) : deep(cr); } });
+    sea(t, a, { top: 850, lift: 60, amp: .6, e: e, gl: 'rn<.12?mix(CYAN,VIO,x*.5+.5):deep(cr)', col: function (x, cr, rn) { return rn < .12 ? mix(CYAN, VIO, x * .5 + .5) : deep(cr); } });
     shield(t, 440, 520, 275, a, { form: f, far: 900, fall: 480, size: 5.4 }); shield(t, 3400, 520, 275, a, { form: f, far: 900, fall: 480, size: 5.4, ph: 1.6 });
     D.flush();
     light(function () {
