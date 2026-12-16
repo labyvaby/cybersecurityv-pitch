@@ -674,3 +674,7 @@ p { text-wrap: pretty; }
   .was li, .slide--price .price, .price-sub, .crew-tags li, .w, .display--brand { opacity: 1 !important; clip-path: none !important; filter: none; transform: none; }
   .was s::after { transform: scaleX(1) rotate(-7deg); }
 }
+
+/* Цель года на слайде «Запрос»: число и подпись */
+.ask-goal-num { font-size: 150px; line-height: 1; }
+.ask-goal-unit { margin-top: 10px; font-size: 40px; }
