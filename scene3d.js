@@ -43,10 +43,10 @@
 
   var anchorsBy = {};
   // anchors — положение элементов слайда (в координатах сцены), чтобы 3D стояло точно у текста
-  function setScene(name, anchors) {
+  function setScene(name, anchors, instant) { // instant — без перехода: следующий шаг той же картинки
     if (anchors) anchorsBy[name] = anchors;
     if (name === scene) return;
-    prevScene = scene; scene = name; switchAt = performance.now(); sceneStart = switchAt;
+    prevScene = scene; scene = name; sceneStart = performance.now(); switchAt = instant ? -1e9 : sceneStart;
   }
 
   // ---------- Прыжок между слайдами ----------
@@ -61,7 +61,7 @@
   // ---------- Настроение сцены: цвет света ----------
   var MOODS = {
     none: [140, 175, 235], refuse: [255, 80, 80], abyss: [235, 110, 130], chain: [235, 110, 130], watchers: [255, 85, 85], belt: [70, 130, 255], planet: [70, 130, 255], solution: [90, 140, 255], stations: [70, 140, 255],
-    towers: [110, 140, 255], guilloche: [165, 160, 255], coins: [200, 180, 150], crew7: [60, 140, 255], horizon: [80, 140, 255], invest: [200, 180, 150], finale: [90, 140, 255], crowd: [70, 130, 255], swarm: [60, 120, 255], build: [140, 175, 235], exposed: [255, 80, 80], leak: [255, 80, 80], scan: [70, 140, 255],
+    towers: [110, 140, 255], guilloche: [165, 160, 255], coins: [200, 180, 150], crew7: [60, 140, 255], horizon: [80, 140, 255], invest: [200, 180, 150], finale: [90, 140, 255], crowd: [70, 130, 255], swarm: [60, 120, 255], build: [140, 175, 235], exposed: [255, 80, 80], leak: [255, 80, 80], scan: [150, 100, 200], coins1: [235, 180, 110], coins2: [235, 180, 110], coins3: [60, 140, 255],
     gap: [235, 110, 130], probe: [255, 85, 85], demo: [70, 140, 255], tech: [150, 165, 255], cert: [165, 160, 255], vision: [140, 160, 255], money: [200, 180, 150], ask: [165, 160, 255], seal: [165, 160, 255], 'seal-final': [165, 160, 255], 'seal-small': [150, 175, 255], intro: [165, 160, 255], price: [50, 130, 255], constellation: [60, 140, 255],
   };
   var mood = MOODS.none.slice();

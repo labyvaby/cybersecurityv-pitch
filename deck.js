@@ -80,6 +80,47 @@
     requestAnimationFrame(step);
   }
 
+  // Счётчик-одометр: первые числа идут по одному, потом разгон, последние снова по одному. Цифры прокручиваются вверх.
+  var ODO = { one: 22, step: 120, mid: 7200, last: 10 };
+  function odoValue(ms, to) { // сколько насчитано к моменту ms (дробное: доля — это поворот цифры)
+    var t1 = ODO.one * ODO.step, m = to - ODO.one - ODO.last, lin = ODO.mid / ODO.step, p, n, w;
+    if (ms <= 0) return 0;
+    if (ms < t1) return ms / ODO.step;
+    if (ms < t1 + ODO.mid) { p = (ms - t1) / ODO.mid; return ODO.one + lin * p + (m - lin) * (p * p * p * (p * (p * 6 - 15) + 10)); }
+    ms -= t1 + ODO.mid;
+    for (n = 0; n < ODO.last; n++) { w = ODO.step + n * 22; if (ms < w) return to - ODO.last + n + ms / w; ms -= w; }
+    return to;
+  }
+  function runOdo(el) {
+    var to = parseInt(el.dataset.odo, 10), len = String(to).length, cells = [], start = null, i, d;
+    el.textContent = '';
+    for (i = 0; i < len; i++) {
+      var c = document.createElement('i'), st = document.createElement('u');
+      c.className = 'odo-d' + ((len - i) % 3 === 0 && i ? ' odo-d--gap' : ''); c.style.setProperty('--k', i);
+      for (d = 0; d <= 10; d++) { var g = document.createElement('em'); g.textContent = d % 10; st.appendChild(g); }
+      c.appendChild(st); el.appendChild(c); cells.push(c);
+    }
+    function draw(v) {
+      var n = Math.floor(v), f = v - n; f = f < .45 ? 0 : (f - .45) / .55; f = f * f * (3 - 2 * f);
+      for (var k = 0; k < len; k++) { // k-й разряд справа двигается, только когда все младшие — девятки
+        var pw = Math.pow(10, k), dig = Math.floor(n / pw) % 10, roll = n % pw === pw - 1 ? f : 0, cell = cells[len - 1 - k];
+        cell.firstChild.style.transform = 'translateY(' + -(dig + roll) * 100 / 11 + '%)';
+        cell.classList.toggle('is-zero', n + roll < pw && k > 0);
+      }
+    }
+    if (reduce) { draw(to); return; }
+    draw(0);
+    (function tick(ts) {
+      if (ts !== undefined) {
+        if (start === null) start = ts;
+        var v = odoValue(ts - start - 700, to); draw(v);
+        if (v >= to) return;
+        if (!el.closest('.slide').classList.contains('is-active')) { draw(to); return; }
+      }
+      requestAnimationFrame(tick);
+    })();
+  }
+
   // Положение элемента в координатах сцены 3840×1080 (без учёта анимационных сдвигов)
   function layoutRect(el) {
     var x = 0, y = 0, e = el;
@@ -101,44 +142,71 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshAnchors);
   window.addEventListener('load', refreshAnchors);
 
-  // Демо-терминал: реальные проверки из каталога сканера; три «к исправлению» — настоящие находки скана cybersecurityv.com
+  // Демо-терминал: реальные проверки из каталога сканера и угроза, от которой каждая защищает;
+  // три «к исправлению» — настоящие находки скана cybersecurityv.com. Строка: [id, угроза, что проверяем, пройдено]
   var DEMO = [
-    ['DNS-001', 'Домен резолвится в A/AAAA', 1], ['DNS-003', 'DNSSEC включён', 1], ['DNS-005', 'Настроена запись CAA', 0],
-    ['MAIL-001', 'SPF-запись присутствует', 1], ['MAIL-002', 'SPF заканчивается на -all или ~all', 1], ['MAIL-006', 'DMARC-запись присутствует', 0],
-    ['TLS-001', 'SSLv2 отключён', 1], ['TLS-002', 'SSLv3 отключён', 1], ['TLS-003', 'TLS 1.0 отключён', 1], ['TLS-004', 'TLS 1.1 отключён', 1],
-    ['TLS-006', 'TLS 1.3 поддерживается', 1], ['HDR-001', 'Content-Security-Policy присутствует', 1], ['HDR-003', 'CSP без unsafe-eval', 1],
-    ['HDR-006', 'CSP frame-ancestors задан', 1], ['COOK-001', 'Сессионные cookie имеют Secure', 1], ['COOK-002', 'Сессионные cookie имеют HttpOnly', 1],
-    ['HTTPS-001', 'Сайт доступен по HTTPS', 1], ['HTTPS-002', 'HTTP редиректит на HTTPS', 1], ['HTTPS-004', 'Нет смешанного контента', 1],
-    ['EXPO-001', 'Файл .env недоступен', 1], ['EXPO-002', 'Каталог .git недоступен', 1], ['EXPO-006', 'Резервные копии кода недоступны', 1],
-    ['INFO-001', 'Версия веб-сервера не раскрыта', 0], ['INFO-003', 'Нет стек-трейсов на страницах ошибок', 1],
-    ['CVE-001', 'Веб-сервер без известных критических CVE', 1], ['API-004', 'Опасные HTTP-методы отключены', 1], ['API-005', 'TRACE/TRACK отключён', 1],
-    ['NET-002', 'База данных не доступна из интернета', 1], ['NET-003', 'Redis/Memcached не открыты публично', 1], ['SUB-005', 'Домен не в чёрных списках', 1],
-    ['CONT-001', 'Все формы отправляются по HTTPS', 1], ['CONT-003', 'Есть политика конфиденциальности', 1],
+    ['DNS-001', 'Подмена адреса сайта', 'dig A, AAAA', 1],
+    ['DNS-003', 'Отравление кэша DNS', 'DNSKEY · RRSIG', 1],
+    ['DNS-005', 'Выпуск поддельного сертификата', 'CAA · записи нет', 0],
+    ['MAIL-001', 'Подделка отправителя', 'TXT v=spf1', 1],
+    ['MAIL-002', 'Спуфинг почты', 'SPF ~all / -all', 1],
+    ['MAIL-006', 'Фишинг от имени компании', '_dmarc · записи нет', 0],
+    ['TLS-001', 'DROWN: взлом шифрования', 'SSLv2 · CVE-2016-0800', 1],
+    ['TLS-002', 'POODLE: расшифровка cookie', 'SSLv3 · CVE-2014-3566', 1],
+    ['TLS-003', 'BEAST: перехват сессии', 'TLS 1.0 · CVE-2011-3389', 1],
+    ['TLS-004', 'Понижение шифрования', 'TLS 1.1 ClientHello 0x0302', 1],
+    ['TLS-006', 'Прослушка трафика', 'TLS 1.3 ClientHello 0x0304', 1],
+    ['HDR-001', 'XSS: чужой код на сайте', 'Content-Security-Policy', 1],
+    ['HDR-003', 'Запуск кода через eval()', "script-src 'unsafe-eval'", 1],
+    ['HDR-006', 'Кликджекинг', 'CSP frame-ancestors', 1],
+    ['COOK-001', 'Перехват сессии', 'Set-Cookie: Secure', 1],
+    ['COOK-002', 'Кража сессии через XSS', 'Set-Cookie: HttpOnly', 1],
+    ['HTTPS-001', 'MITM: человек посередине', '443/tcp · HTTPS', 1],
+    ['HTTPS-002', 'SSL-стриппинг', '80/tcp → 443/tcp', 1],
+    ['HTTPS-004', 'Подмена скриптов', 'mixed content', 1],
+    ['EXPO-001', 'Кража паролей от базы', 'GET /.env', 1],
+    ['EXPO-002', 'Кража исходного кода', 'GET /.git/HEAD', 1],
+    ['EXPO-006', 'Слив резервных копий', 'GET *.zip, *.sql, *.bak', 1],
+    ['INFO-001', 'Разведка версии сервера', 'Server: версия раскрыта', 0],
+    ['INFO-003', 'Утечка путей и кода', 'HTTP 500 · stack trace', 1],
+    ['CVE-001', 'Захват сервера через CVE', 'Server × база CVE', 1],
+    ['API-004', 'Удаление файлов извне', 'PUT, DELETE', 1],
+    ['API-005', 'XST: кража заголовков', 'TRACE, TRACK', 1],
+    ['NET-002', 'Захват базы данных', '3306, 5432, 27017/tcp', 1],
+    ['NET-003', 'Захват Redis и Memcached', '6379, 11211/tcp', 1],
+    ['SUB-005', 'Домен в чёрных списках', 'DNSBL', 1],
+    ['CONT-001', 'Перехват форм и паролей', 'form action=https', 1],
+    ['CONT-003', 'Претензии за персональные данные', 'privacy policy', 1],
   ];
   var demoTimer = null, demoRaf = null;
   function stopDemo() { clearTimeout(demoTimer); cancelAnimationFrame(demoRaf); demoTimer = demoRaf = null; }
   function runDemo() {
     stopDemo();
-    var body = document.getElementById('term-body'), cnt = document.getElementById('demo-count');
-    var gr = document.getElementById('demo-grade'), st = document.getElementById('demo-status'), side = document.querySelector('.demo-side');
-    body.innerHTML = ''; side.classList.remove('is-done'); gr.textContent = '…'; st.textContent = 'идёт проверка'; cnt.textContent = '0';
-    var TOTAL = 186, DUR = reduce ? 0 : 4800, START = 500, t0 = null, i = 0;
+    function id(x) { return document.getElementById(x); }
+    var body = id('term-body'), cnt = id('demo-count'), gr = id('demo-grade'), st = id('demo-status'), now = id('term-now'), side = document.querySelector('.demo-side');
+    body.innerHTML = ''; side.classList.remove('is-done'); now.classList.remove('is-done');
+    gr.textContent = ''; st.textContent = 'идёт проверка'; cnt.textContent = '0'; id('term-now-label').textContent = 'Проверяем угрозу'; id('term-now-text').textContent = '';
+    // DUR и START те же, что в сцене scan (scenes5.js): узлы сферы зеленеют вместе со строками
+    var TOTAL = 186, DUR = reduce ? 0 : 8000, START = 500, t0 = null, i = 0, live = null;
+    function settle() { if (live) { live.el.className = 'tl ' + (live.ok ? 'tl--ok' : 'tl--fix'); live.el.children[3].textContent = live.ok ? 'пройдено' : 'исправить'; live = null; } }
     function line(row) {
-      var el = document.createElement('div'); el.className = 'tl ' + (row[2] ? 'tl--ok' : 'tl--fix');
-      el.innerHTML = '<span class="tl-id"></span><span class="tl-name"></span><span class="tl-res"></span>';
-      el.children[0].textContent = row[0]; el.children[1].textContent = row[1]; el.children[2].textContent = row[2] ? 'пройдено' : 'исправить';
-      body.appendChild(el);
-      while (body.children.length > 13) body.removeChild(body.firstChild);
+      settle();
+      var el = document.createElement('div'); el.className = 'tl tl--live';
+      el.innerHTML = '<span class="tl-id"></span><span class="tl-name"></span><span class="tl-tech"></span><span class="tl-res"></span>';
+      [row[0], row[1], row[2], 'проверяем'].forEach(function (x, k) { el.children[k].textContent = x; });
+      body.appendChild(el); live = { el: el, ok: row[3] }; id('term-now-text').textContent = row[1];
+      while (body.children.length > 12) body.removeChild(body.firstChild);
     }
     function tick(ts) {
       if (t0 === null) t0 = ts;
       var p = DUR ? Math.min(1, Math.max(0, (ts - t0 - START) / DUR)) : 1;
-      var want = Math.floor(p * DEMO.length);
+      var want = ts - t0 > START ? Math.min(DEMO.length, Math.floor(p * DEMO.length) + 1) : 0;
       while (i < want) line(DEMO[i++]);
       cnt.textContent = Math.round(TOTAL * p);
       if (p < 1) { demoRaf = requestAnimationFrame(tick); return; }
       while (i < DEMO.length) line(DEMO[i++]);
-      st.textContent = '92 из 100 · критичных проблем нет';
+      settle();
+      st.textContent = '92 из 100'; id('term-now-label').textContent = 'Итог проверки'; id('term-now-text').textContent = 'Критичных проблем нет'; now.classList.add('is-done');
       gr.textContent = 'A'; side.classList.add('is-done');
     }
     demoRaf = requestAnimationFrame(tick);
@@ -149,10 +217,14 @@
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (i === cur) return;
     var dir = i > cur ? 1 : -1;
+    // слайды одной группы (data-group) — шаги одной картинки: при шаге вперёд ничего не мигает и не улетает
+    var step = cur >= 0 && i === cur + 1 && slides[i].dataset.group && slides[i].dataset.group === slides[cur].dataset.group;
+    slides.forEach(function (x) { x.classList.remove('is-step'); });
+    if (step) { slides[cur].classList.add('is-step'); slides[i].classList.add('is-step'); }
     if (cur >= 0) {
       slides[cur].classList.remove('is-active');
-      if (window.Scene3D) window.Scene3D.pulse(dir);
-      if (sweep && !reduce) {
+      if (window.Scene3D && !step) window.Scene3D.pulse(dir);
+      if (sweep && !reduce && !step) {
         sweep.className = ''; void sweep.offsetWidth; sweep.className = dir > 0 ? 'go-right' : 'go-left';
       }
     }
@@ -161,10 +233,11 @@
     s.classList.add('is-active');
     stage.classList.toggle('is-cover', s.classList.contains('slide--cover'));
     s.querySelectorAll('[data-count]').forEach(countUp);
+    s.querySelectorAll('[data-odo]').forEach(runOdo);
     if (s.querySelector('#term-body')) runDemo(); else stopDemo();
     renderMrz(cur);
     notes.textContent = s.dataset.notes || '';
-    if (window.Scene3D) window.Scene3D.setScene(s.dataset.scene || 'none', anchorsOf(s));
+    if (window.Scene3D) window.Scene3D.setScene(s.dataset.scene || 'none', anchorsOf(s), step);
     if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
   }
 

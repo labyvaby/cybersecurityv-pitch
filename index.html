@@ -20,7 +20,7 @@
     <canvas id="scene" aria-hidden="true"></canvas>
 
     <header class="brand" aria-label="CyberSecurityV">
-      <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path class="brand-v" d="m9.5 14 6.5 12 6.5-12" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path class="brand-v" d="m8 11.5 8 15.5 8-15.5" fill="none" stroke-width="4" stroke-linejoin="round"/></svg>
       <span>CyberSecurity<span class="v">V</span></span>
     </header>
 
@@ -208,7 +208,7 @@
         data-notes="[5:20–5:50] Что внутри. Каталог — 6 739 проверок по 15 направлениям: инъекции, брутфорс, утечки секретов, перехват трафика, открытые базы, известные уязвимости серверов. 99 проверок критического уровня. И важное: глубокие проверки — только для владельца домена. Мы не ломаем чужие сайты: это и этика, и закон.">
         <div class="tech-text">
           <h2 class="title">Что мы проверяем</h2>
-          <p class="tech-big"><b data-count="6739">6 739</b> проверок в&nbsp;каталоге</p>
+          <p class="tech-big"><b class="odo" data-odo="6739" role="img" aria-label="6 739">6 739</b> проверок в&nbsp;каталоге</p>
           <ul class="tech-facts">
             <li><b>XSS</b><span>и SQL-инъекции в формах и параметрах</span></li>
             <li><b>Брутфорс</b><span>входа, слабые пароли и роли</span></li>
@@ -222,13 +222,14 @@
 
       <!-- 15. Демо -->
       <section class="slide slide--demo" data-scene="scan" data-mrz="DEMO"
-        data-notes="[5:50–6:20] Вот как это выглядит. Это только быстрая поверхностная проверка — глубокую публично не показываем, она опаснее. Сканер идёт по проверкам: DNS, почта, шифрование, заголовки, открытые файлы, порты. (Итог здесь — реальный скан нашего сайта. Если согласуете сайт для показа — называйте только число находок, без деталей.)">
+        data-notes="[5:50–6:20] Вот как это выглядит. Это только быстрая поверхностная проверка — глубокую публично не показываем, она опаснее. Слева угрозы, от которых мы проверяем сайт: POODLE, XSS, кликджекинг, кража паролей, захват базы. Справа 186 проверок: красные ещё идут, зелёные пройдены. Владельцу разбираться в этом не нужно, он получает одну букву. (Итог здесь — реальный скан нашего сайта. Если согласуете сайт для показа — называйте только число находок, без деталей.)">
         <div class="term" data-anchor="term">
           <div class="term-bar"><i></i><i></i><i></i><span>cybersecurityv.com — поверхностная проверка</span></div>
           <div class="term-body" id="term-body"></div>
+          <div class="term-now" id="term-now"><span id="term-now-label">Проверяем угрозу</span><b id="term-now-text"></b></div>
         </div>
         <div class="demo-side">
-          <div class="demo-grade" data-anchor="grade"><span id="demo-grade">…</span></div>
+          <div class="demo-grade" data-anchor="grade"><span id="demo-grade"></span></div>
           <p class="demo-count"><b id="demo-count">0</b> поверхностных проверок</p>
           <p class="demo-status" id="demo-status">идёт проверка</p>
         </div>
@@ -236,7 +237,7 @@
 
       <!-- 16. Отчёт -->
       <section class="slide slide--report" data-scene="verdict" data-mrz="OTCHET"
-        data-notes="[6:20–6:50] Результат — оценка от A до F, понятная как школьная. Сертификат выдаём, только если уровень безопасности выше порога. Слева — сайт, который прошёл: оценка A, критичных проблем нет. Справа — типичный сайт, собранный за вечер: оценка F, открытые пароли и база, сертификата не будет, пока не исправит. И к каждой проблеме — что именно прописать.">
+        data-notes="[6:20–6:50] Результат — оценка от A до F, понятная как школьная. Сертификат выдаём, только если уровень безопасности выше порога. Слева — сайт, который прошёл: оценка A, критичных проблем нет. Справа — типичный сайт, собранный за вечер: оценка F, открытые пароли и база, сертификата не будет, пока не исправит. И к каждой проблеме — что именно прописать. (Показать на сайты по краям.) Атакуют обоих одинаково. Слева удар гаснет о защиту, справа утекают данные клиентов.">
         <div class="reports">
           <article class="report report--ok">
             <div class="report-head">
@@ -248,31 +249,32 @@
               </div>
             </div>
             <ul class="findings findings--ok">
-              <li><span class="ok-mark" aria-hidden="true"></span><b>Шифрование TLS 1.3, старые протоколы отключены</b></li>
-              <li><span class="ok-mark" aria-hidden="true"></span><b>.env, .git и резервные копии закрыты</b></li>
-              <li><span class="ok-mark" aria-hidden="true"></span><b>База данных не видна из интернета</b></li>
+              <li><span class="ok-mark" aria-hidden="true"></span><b>Трафик зашифрован: TLS&nbsp;1.3</b></li>
+              <li><span class="ok-mark" aria-hidden="true"></span><b>Пароли и резервные копии закрыты</b></li>
+              <li><span class="ok-mark" aria-hidden="true"></span><b>База не видна из интернета</b></li>
             </ul>
           </article>
           <article class="report report--bad">
             <div class="report-head">
               <div class="grade grade--f" aria-label="Оценка F">F</div>
               <div>
-                <p class="report-domain">пример: сайт, собранный за вечер</p>
+                <p class="report-domain">пример: сайт за один вечер</p>
                 <p class="report-score"><b data-count="31">31</b> из 100</p>
                 <p class="report-verdict report-verdict--bad">Сертификат не выдаётся</p>
               </div>
             </div>
             <ul class="findings">
-              <li><span class="sev sev--high">Критично</span><div><b>Файл .env с паролями открыт</b><code>location ~ /\.env { deny all; }</code></div></li>
-              <li><span class="sev sev--high">Критично</span><div><b>База данных отвечает из интернета</b><code>listen_addresses = 'localhost'</code></div></li>
+              <li><span class="sev sev--high">Критично</span><div><b>Пароли от базы открыты всем</b><code>location ~ /\.env { deny all; }</code></div></li>
+              <li><span class="sev sev--high">Критично</span><div><b>База отвечает из интернета</b><code>listen_addresses = 'localhost'</code></div></li>
             </ul>
           </article>
         </div>
+        <p class="punch">Одна и&nbsp;та&nbsp;же атака. <b>Разный итог.</b></p>
       </section>
 
       <!-- 17. Сертификат -->
       <section class="slide slide--cert" data-scene="guilloche" data-mrz="SERTIFIKAT"
-        data-notes="[6:50–7:10] Результат — не PDF, который никто не читает. Это сертификат с уровнем от V1 до V4 и запись в публичном реестре с криптографической подписью. Подделать нельзя: любой клиент откроет страницу и проверит.">
+        data-notes="[6:50–7:10] Результат — не PDF, который никто не читает. Это сертификат с уровнем от V1 до V4 и запись в публичном реестре с криптографической подписью. Подделать нельзя: любой клиент откроет страницу и проверит. Он видит доказательство, а не обещание.">
         <article class="cert-card" aria-label="Пример сертификата">
           <p class="cert-kicker">Пример сертификата</p>
           <div class="cert-row"><span class="cert-level">V1</span><div><p class="cert-name">Surface Verified</p><p class="cert-sub">внешний периметр проверен</p></div></div>
@@ -282,13 +284,15 @@
             <div><dt>Подпись</dt><dd><code>Ed25519</code></dd></div>
             <div><dt>Реестр</dt><dd>публичный, проверяется любым</dd></div>
           </dl>
+          <p class="cert-stamp">Подпись верна</p>
         </article>
         <ol class="levels">
-          <li><b>V1</b><span>Внешний периметр: домен, TLS, конфигурации</span></li>
-          <li><b>V2</b><span>Приложение и API, вход и роли</span></li>
-          <li><b>V3</b><span>Исходный код, зависимости, секреты</span></li>
-          <li><b>V4</b><span>Инфраструктура, процессы и постоянный мониторинг</span></li>
+          <li data-anchor="lvl"><b>V1</b><span>Внешний периметр: домен, TLS, конфигурации</span></li>
+          <li data-anchor="lvl"><b>V2</b><span>Приложение и API, вход и роли</span></li>
+          <li data-anchor="lvl"><b>V3</b><span>Исходный код, зависимости, секреты</span></li>
+          <li data-anchor="lvl"><b>V4</b><span>Инфраструктура, процессы и постоянный мониторинг</span></li>
         </ol>
+        <p class="punch">Клиент видит доказательство, <b>а&nbsp;не&nbsp;обещание.</b></p>
       </section>
 
       <!-- 18. Уязвимая аудитория -->
@@ -303,21 +307,35 @@
         </div>
       </section>
 
-      <!-- 19. Это дорого -->
-      <section class="slide slide--price" data-scene="coins" data-mrz="ALTERNATIVY"
-        data-notes="[7:35–7:55] Почему не подходят текущие решения? Мы не говорим, что они плохие. Ключевое одно: это дорого. Сертификация ISO 27001 или SOC 2 — от восьми тысяч долларов в первый год и аудит каждый год. Ручной пентест — обычно от четырёх тысяч долларов за одну проверку. (Пауза, цены зачёркиваются.) У нас — пять долларов в месяц, и мониторинг уже внутри.">
+      <!-- 19. Это дорого: сертификация -->
+      <section class="slide slide--price price-step-1" data-group="price" data-scene="coins1" data-mrz="ALTERNATIVY<1"
+        data-notes="[7:35–7:42] Почему не подходят текущие решения? Мы не говорим, что они плохие. Ключевое одно: это дорого. Сертификация ISO 27001 или SOC 2 — от восьми тысяч долларов в первый год и аудит каждый год.">
         <h2 class="title">Почему не подходят текущие решения? Это дорого</h2>
-        <div class="price-wrap">
-          <ul class="was">
-            <li><s>$8&nbsp;000+</s><span>сертификация ISO&nbsp;27001 / SOC&nbsp;2, первый год</span></li>
-            <li><s>$4&nbsp;000+</s><span>ручной пентест, за каждую проверку</span></li>
-          </ul>
-          <p class="price" data-anchor="price"><b data-anchor="tag">$5</b><span data-anchor="tag">в месяц</span></p>
-          <p class="price-sub">CyberSecurity<span class="v">V</span>: мониторинг уже входит в подписку</p>
+        <p class="old is-center"><s>$8&nbsp;000+</s><span>сертификация ISO&nbsp;27001&nbsp;/&nbsp;SOC&nbsp;2,<br>первый год</span></p>
+      </section>
+
+      <!-- 20. Это дорого: пентест -->
+      <section class="slide slide--price price-step-2" data-group="price" data-scene="coins2" data-mrz="ALTERNATIVY<2"
+        data-notes="[7:42–7:49] (Переключить: $8 000 зачёркивается.) Ручной пентест — обычно от четырёх тысяч долларов за одну проверку. Обновили сайт — платите заново.">
+        <h2 class="title">Почему не подходят текущие решения? Это дорого</h2>
+        <p class="old to-left"><s>$8&nbsp;000+</s><span>сертификация ISO&nbsp;27001&nbsp;/&nbsp;SOC&nbsp;2,<br>первый год</span></p>
+        <p class="old is-next"><s>$4&nbsp;000+</s><span>ручной пентест, за&nbsp;каждую проверку</span></p>
+      </section>
+
+      <!-- 21. Это дорого: $5 в месяц -->
+      <section class="slide slide--price price-step-3" data-group="price" data-scene="coins3" data-mrz="PYAT<DOLLAROV"
+        data-notes="[7:49–7:55] (Переключить: $4 000 зачёркивается, пауза, появляется $5.) У нас — пять долларов в месяц, и мониторинг уже внутри.">
+        <h2 class="title">Почему не подходят текущие решения? Это дорого</h2>
+        <p class="old at-left"><s>$8&nbsp;000+</s><span>сертификация ISO&nbsp;27001&nbsp;/&nbsp;SOC&nbsp;2,<br>первый год</span></p>
+        <p class="old to-right"><s>$4&nbsp;000+</s><span>ручной пентест, за&nbsp;каждую проверку</span></p>
+        <div class="five">
+          <p class="five-sum">$5</p>
+          <p class="five-term">в месяц</p>
+          <p class="five-sub">CyberSecurity<span class="v">V</span>: мониторинг уже входит в подписку</p>
         </div>
       </section>
 
-      <!-- 20. Модель -->
+      <!-- 22. Модель -->
       <section class="slide slide--money" data-scene="pipe" data-mrz="MODEL"
         data-notes="[7:55–8:20] Как зарабатываем — подписка. 5 долларов в месяц за один сайт: регулярные проверки, экстренная перепроверка при новых уязвимостях, сертификат и значок. И второй уровень — AI-проверка за 100 долларов в месяц: ИИ заходит на сайт как тестировщик, пробует формы, вход, админку. Это и проверка безопасности, и тестирование.">
         <h2 class="title">Как мы зарабатываем: подписка</h2>
@@ -328,7 +346,7 @@
         <p class="funnel-note">За один сайт. Быстрая поверхностная проверка — бесплатно.</p>
       </section>
 
-      <!-- 21. Что уже работает -->
+      <!-- 23. Что уже работает -->
       <section class="slide slide--ready" data-scene="proof" data-mrz="GOTOVO"
         data-notes="[8:20–8:40] Это не идея на слайдах. Продукт работает: сайт, сканер, личный кабинет, подтверждение домена, история проверок, подпись реестра. И уже 23 проекта используют CyberSecurityV.">
         <h2 class="title">Это уже работает</h2>
@@ -346,7 +364,7 @@
         </div>
       </section>
 
-      <!-- 22. План -->
+      <!-- 24. План -->
       <section class="slide slide--road" data-scene="ascent" data-mrz="PLAN"
         data-notes="[8:40–8:55] План простой. Продукт работает. Дальше — продвижение. Цель года — 200 платных сайтов: это 20 веб-студий, каждая подключает по 10 сайтов.">
         <h2 class="title">План</h2>
@@ -357,7 +375,7 @@
         </ol>
       </section>
 
-      <!-- 23. Команда -->
+      <!-- 25. Команда -->
       <section class="slide slide--crew" data-scene="crew7" data-mrz="KOMANDA"
         data-notes="[8:55–9:10] Кто делает продукт. В команде семь человек, все — IT-специалисты. Вместе мы сделали сканер, личный кабинет, историю проверок и реестр.">
         <div class="crew-copy">
@@ -369,20 +387,20 @@
         </div>
       </section>
 
-      <!-- 24. Видение -->
+      <!-- 26. Видение -->
       <section class="slide slide--vision" data-scene="horizon" data-mrz="VIDENIE"
         data-notes="[9:10–9:25] Наше видение. Когда-то замок HTTPS в браузере стал нормой — без него сайту не доверяют. Мы хотим, чтобы вот такой значок проверки стал такой же нормой для каждого сайта.">
         <div class="col-text">
           <h2 class="display">Значок проверки на&nbsp;каждом сайте</h2>
           <div class="badge" aria-label="Значок CyberSecurityV на сайте клиента">
-            <svg class="badge-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path class="brand-v" d="m9.5 14 6.5 12 6.5-12" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>
+            <svg class="badge-mark" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path class="brand-v" d="m8 11.5 8 15.5 8-15.5" fill="none" stroke-width="4" stroke-linejoin="round"/></svg>
             <div><p class="badge-t">Проверено CyberSecurity<span class="v">V</span></p><p class="badge-s">V1 · сертификат действует до 12.2027</p></div>
             <span class="badge-ok" aria-hidden="true"></span>
           </div>
         </div>
       </section>
 
-      <!-- 25. Запрос -->
+      <!-- 27. Запрос -->
       <section class="slide slide--ask" data-scene="invest" data-mrz="ZAPROS"
         data-notes="[9:25–9:45] Поэтому я здесь. Мы привлекаем 100 тысяч долларов за 10% компании. Деньги — на рост: маркетинг и продвижение, просвещение и семинары, отдел продаж. Цель через год — 200 платных сайтов. (Говорить спокойно и уверенно.)">
         <div class="ask">
@@ -403,7 +421,7 @@
         </div>
       </section>
 
-      <!-- 26. Финал -->
+      <!-- 28. Финал -->
       <section class="slide slide--final" data-scene="finale" data-mrz="SPASIBO"
         data-notes="[9:45–10:00] ИИ создаёт сайты мгновенно. Мы защищаем их постоянно. QR-код на экране — проверьте свой сайт. Адрес: кибер-секьюрити-ВИ точка ком (чётко, с «V» на конце). Жду вас после выступления. Спасибо!">
         <div class="final">
